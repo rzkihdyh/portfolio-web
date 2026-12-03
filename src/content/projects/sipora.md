@@ -13,6 +13,8 @@ highlight: Winner of the Business Impact Excellence Award, Software and Informat
 links:
   - label: Visit live site
     url: https://sipora-fe.vercel.app/
+cover: ../../assets/projects/sipora/cover.png
+coverAlt: SIPORA logo over screens of the platform
 hue: 196
 order: 6
 ---

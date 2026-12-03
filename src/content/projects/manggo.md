@@ -12,6 +12,8 @@ youtube: 1rCygga1pQ8
 links:
   - label: Watch the demo
     url: https://youtu.be/1rCygga1pQ8
+cover: ../../assets/projects/manggo/cover.png
+coverAlt: MangGO app icon, a waving mango, over grading screens
 hue: 78
 order: 5
 ---

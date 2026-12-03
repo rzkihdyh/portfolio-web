@@ -13,6 +13,8 @@ youtube: RGkHgP83Msc
 links:
   - label: Watch on YouTube
     url: https://youtu.be/RGkHgP83Msc
+cover: ../../assets/projects/tanyale/cover.png
+coverAlt: TanyaLe! app icon over iPhone screens of the AR survey
 hue: 150
 order: 4
 ---

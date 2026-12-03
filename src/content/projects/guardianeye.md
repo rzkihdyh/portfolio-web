@@ -9,6 +9,8 @@ roles: [Team Leader, AI Engineer, Full-Stack Web Developer]
 categories: [Product, Web Development, Data / AI]
 stack: [Python, YOLO11-pose, ByteTrack, OpenCV, FastAPI, SQLite, WebSocket, React, TypeScript, Swift, SwiftUI, RTSP]
 highlight: National Finalist, GEMASTIK XIX 2026 (Smart City), recognized by PT KCI (KAI Commuter).
+cover: ../../assets/projects/guardianeye/cover.png
+coverAlt: GuardianEye on a laptop, phone, and Apple Watch inside a commuter train car
 hue: 232
 order: 2
 ---

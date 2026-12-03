@@ -10,6 +10,8 @@ categories: [Product, Web Development]
 links:
   - label: Play CTRL-U
     url: https://ctrl-u.id/
+cover: ../../assets/projects/ctrl-u/cover.png
+coverAlt: CTRL-U logo next to an illustration of the game on a computer screen
 hue: 292
 order: 3
 ---

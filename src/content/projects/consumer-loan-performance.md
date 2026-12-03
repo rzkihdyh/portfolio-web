@@ -14,6 +14,8 @@ links:
     url: https://medium.com/@rzkihdyh_/analyzing-consumer-loan-performance-clp-using-data-science-part-1-d074f633e07c
   - label: Read part 2
     url: https://medium.com/@rzkihdyh_/analyzing-consumer-loan-performance-clp-using-data-science-part-2-5980421ea680
+cover: ../../assets/projects/consumer-loan-performance/cover.png
+coverAlt: Gold coins under a percent sign in front of financial charts
 hue: 52
 order: 7
 ---

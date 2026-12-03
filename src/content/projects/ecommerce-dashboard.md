@@ -14,6 +14,8 @@ links:
     url: https://datastudio.google.com/reporting/8ef341d2-93cd-4913-96a8-b0f77ba7e4c2
   - label: Read the article
     url: https://medium.com/@rzkihdyh_/bridging-experience-and-performance-in-e-commerce-dashboards-9a835a0871ce
+cover: ../../assets/projects/ecommerce-dashboard/cover.png
+coverAlt: E-Commerce Dashboard title card with sales, product, and logistics labels beside a shopping app illustration
 hue: 12
 order: 8
 ---

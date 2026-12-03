@@ -9,6 +9,8 @@ roles: [Product & Project Manager, iOS Developer]
 categories: [Product, iOS App]
 stack: [Vision, SwiftUI, UIKit, RealityKit, Metal, Blender]
 highlight: Represented the Apple Developer Academy Tangerang at the Indonesia Graduate Showcase, presenting the app’s approach and real-world impact to stakeholders and the public.
+cover: ../../assets/projects/lookie/cover.png
+coverAlt: Lookie app icon, a blue character in a red beret, over screens of the drawing game
 hue: 32
 order: 1
 ---
