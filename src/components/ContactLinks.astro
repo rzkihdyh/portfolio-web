@@ -1,0 +1,111 @@
+---
+import Icon from './Icon.astro';
+import { contacts } from '../data/profile';
+
+interface Props {
+  size?: 'sm' | 'md';
+}
+
+const { size = 'md' } = Astro.props;
+---
+
+<ul class:list={['contacts', size]} role="list">
+  {
+    contacts.map((c) => {
+      const external = c.kind !== 'email';
+      return (
+        <li>
+          <a
+            href={c.url}
+            class="contact"
+            data-label={c.label}
+            aria-label={`${c.label}: ${c.handle}${external ? ' (opens in a new tab)' : ''}`}
+            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            <Icon name={c.kind} size={size === 'sm' ? 16 : 18} />
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .contacts {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .contact {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text-2);
+    transition:
+      color var(--dur-1),
+      border-color var(--dur-1),
+      background-color var(--dur-1),
+      transform var(--dur-2) var(--ease);
+  }
+
+  .sm .contact {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 8px;
+  }
+
+  .contact:hover,
+  .contact:focus-visible {
+    color: var(--text);
+    border-color: var(--line-strong);
+    background: var(--surface);
+    transform: translateY(-2px);
+  }
+
+  .contact:active {
+    transform: translateY(0) scale(0.96);
+  }
+
+  /* Small label that appears under the icon */
+  .contact::after {
+    content: attr(data-label);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -4px);
+    transition:
+      opacity var(--dur-1),
+      transform var(--dur-2) var(--ease);
+  }
+
+  .sm .contact::after {
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+  }
+
+  .contact:hover::after,
+  .contact:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (hover: none) {
+    .contact::after {
+      display: none;
+    }
+  }
+</style>

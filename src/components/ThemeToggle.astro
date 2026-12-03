@@ -1,0 +1,98 @@
+---
+---
+
+<button class="theme-toggle" type="button" aria-label="Switch to dark theme" data-theme-toggle>
+  <svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+    <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path>
+    </g>
+  </svg>
+  <svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path
+      d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linejoin="round"></path>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: var(--text-2);
+    transition:
+      color var(--dur-1),
+      background-color var(--dur-1);
+  }
+
+  .theme-toggle:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.94);
+  }
+
+  .theme-toggle svg {
+    grid-area: 1 / 1;
+    transition:
+      transform var(--dur-3) var(--ease),
+      opacity var(--dur-2) var(--ease);
+  }
+
+  .moon {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+
+  :global([data-scheme='dark']) .sun {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.6);
+  }
+
+  :global([data-scheme='dark']) .moon {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const current = () => (root.dataset.theme as 'light' | 'dark' | undefined) ?? (media.matches ? 'dark' : 'light');
+
+  const sync = () => {
+    const scheme = current();
+    root.dataset.scheme = scheme;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-label', scheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    });
+  };
+
+  sync();
+  media.addEventListener('change', sync);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      // Picking the system's own scheme clears the override, so the site keeps following the system.
+      const system = media.matches ? 'dark' : 'light';
+      if (next === system) delete root.dataset.theme;
+      else root.dataset.theme = next;
+      try {
+        if (next === system) localStorage.removeItem('theme');
+        else localStorage.setItem('theme', next);
+      } catch {}
+      sync();
+    }),
+  );
+</script>

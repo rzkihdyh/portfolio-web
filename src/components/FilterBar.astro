@@ -1,0 +1,148 @@
+---
+/**
+ * Text tabs that filter items in the same [data-filter-group].
+ * Items declare their values in data-filter-values="a|b".
+ */
+interface Props {
+  label: string;
+  options: { value: string; label: string; count: number }[];
+  total: number;
+}
+
+const { label, options, total } = Astro.props;
+---
+
+<div class="filters" role="group" aria-label={label} data-filter-bar>
+  <button type="button" class="filter" aria-pressed="true" data-filter="all">
+    All<sup class="count">{total}</sup>
+  </button>
+  {
+    options.map((o) => (
+      <button type="button" class="filter" aria-pressed="false" data-filter={o.value}>
+        {o.label}
+        <sup class="count">{o.count}</sup>
+      </button>
+    ))
+  }
+</div>
+<p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filter {
+    position: relative;
+    font-size: var(--fs-md);
+    font-weight: 480;
+    letter-spacing: -0.01em;
+    color: var(--text-3);
+    padding-block: var(--space-1);
+    transition: color var(--dur-1);
+  }
+
+  .filter:hover {
+    color: var(--text-2);
+  }
+
+  .filter[aria-pressed='true'] {
+    color: var(--text);
+  }
+
+  /* Underline that sits on the divider */
+  .filter::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(-1 * var(--space-4) - 1px);
+    height: 1px;
+    background: var(--text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .filter[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+
+  .count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    margin-left: 3px;
+    vertical-align: super;
+    line-height: 0;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 40rem) {
+    .filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      gap: var(--space-4);
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter {
+      flex: none;
+      font-size: var(--fs-base);
+    }
+
+    .filter::after {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  type Doc = Document & { startViewTransition?: (cb: () => void) => unknown };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-filter-group]').forEach((group) => {
+    const buttons = group.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const items = group.querySelectorAll<HTMLElement>('[data-filter-values]');
+    const status = group.querySelector<HTMLElement>('[data-filter-status]');
+
+    const apply = (value: string) => {
+      let shown = 0;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
+      items.forEach((item) => {
+        const match = value === 'all' || item.dataset.filterValues!.split('|').includes(value);
+        item.hidden = !match;
+        if (match) {
+          shown++;
+          item.classList.add('is-in'); // never leave a filtered-in item waiting on the reveal observer
+        }
+      });
+      if (status) status.textContent = `Showing ${shown} item${shown === 1 ? '' : 's'}`;
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        const value = b.dataset.filter!;
+        const doc = document as Doc;
+        if (doc.startViewTransition && !reduce.matches) {
+          group.classList.add('is-filtering');
+          const t = doc.startViewTransition(() => apply(value)) as { finished?: Promise<void> };
+          t.finished?.finally(() => group.classList.remove('is-filtering'));
+        } else {
+          apply(value);
+        }
+      }),
+    );
+  });
+</script>

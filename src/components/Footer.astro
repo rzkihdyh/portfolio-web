@@ -1,0 +1,75 @@
+---
+import ContactLinks from './ContactLinks.astro';
+import { profile } from '../data/profile';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="sign">
+      <p class="serif line">Thanks for stopping by.</p>
+      <p class="mono meta">© {year} {profile.name}</p>
+    </div>
+    <div class="end">
+      <ContactLinks size="sm" />
+      <a class="mono top" href="#top">Back to top <span class="arrow-up" aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  .line {
+    font-size: var(--fs-xl);
+    line-height: 1.1;
+    font-style: italic;
+  }
+
+  .meta {
+    color: var(--text-3);
+    margin-top: var(--space-2);
+  }
+
+  .end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-4);
+  }
+
+  .top {
+    color: var(--text-2);
+    transition: color var(--dur-1);
+  }
+
+  .top:hover {
+    color: var(--text);
+  }
+
+  .arrow-up {
+    display: inline-block;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .top:hover .arrow-up {
+    transform: translateY(-3px);
+  }
+
+  @media (max-width: 40rem) {
+    .end {
+      align-items: flex-start;
+    }
+  }
+</style>

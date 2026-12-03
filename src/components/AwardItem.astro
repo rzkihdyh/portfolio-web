@@ -1,0 +1,113 @@
+---
+import type { Award } from '../data/awards';
+
+interface Props {
+  award: Award;
+  index: number;
+}
+
+const { award, index } = Astro.props;
+const year = award.date.split(' ').at(-1);
+const month = award.date.split(' ').length > 1 ? award.date.split(' ')[0] : '';
+---
+
+<li
+  class="award"
+  data-filter-values={award.type}
+  data-reveal
+  style={`--reveal-i:${index % 3}; view-transition-name:award-${index}`}
+>
+  <p class="when mono"><span class="year">{year}</span>{month && <span class="month">{month}</span>}</p>
+  <div class="what">
+    <h3 class="title">{award.title}</h3>
+    <p class="org">{award.organization}</p>
+    <p class="desc">{award.description}</p>
+    {
+      award.link && (
+        <a class="more mono" href={award.link.href}>
+          <span class="link">{award.link.label}</span> <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
+  <p class="type mono">{award.type === 'scholarship' ? 'Scholarship' : 'Competition'}</p>
+</li>
+
+<style>
+  .award {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .award[hidden] {
+    display: none;
+  }
+
+  .when {
+    display: flex;
+    flex-direction: column;
+    padding-top: 3px;
+  }
+
+  .year {
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+
+  .month {
+    color: var(--text-3);
+  }
+
+  .title {
+    font-size: var(--fs-md);
+    letter-spacing: -0.015em;
+  }
+
+  .org {
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  .desc {
+    margin-top: var(--space-2);
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    max-width: 38rem;
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: var(--space-3);
+    color: var(--text);
+  }
+
+  .type {
+    padding-top: 3px;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .award {
+      grid-template-columns: 1fr;
+    }
+
+    .when {
+      flex-direction: row;
+      gap: 6px;
+      order: -1;
+    }
+
+    .when .month {
+      order: -1;
+    }
+
+    .type {
+      display: none;
+    }
+  }
+</style>

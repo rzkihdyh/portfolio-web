@@ -1,0 +1,41 @@
+---
+interface Props {
+  title: string;
+  id: string;
+  lede?: string;
+}
+
+const { title, id, lede } = Astro.props;
+---
+
+<header class="section-header" data-reveal>
+  <div class="row">
+    <h2 id={`${id}-title`}>{title}</h2>
+    <slot name="aside" />
+  </div>
+  {lede && <p class="lede">{lede}</p>}
+  <slot />
+</header>
+
+<style>
+  .section-header {
+    margin-bottom: var(--space-6);
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  h2 {
+    font-size: var(--fs-2xl);
+  }
+
+  .lede {
+    margin-top: var(--space-3);
+    max-width: 34rem;
+    color: var(--text-2);
+  }
+</style>

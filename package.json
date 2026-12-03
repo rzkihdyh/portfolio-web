@@ -1,0 +1,20 @@
+{
+  "name": "rizki-laeli-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "snapshot:medium": "node scripts/snapshot-medium.ts"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^8.2.11",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "astro": "^5.18.2"
+  }
+}

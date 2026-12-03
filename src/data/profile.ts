@@ -1,0 +1,19 @@
+export const profile = {
+  name: 'Rizki Laeli',
+  firstName: 'Rizki',
+  role: 'Product & Data',
+  school: 'Information Systems · Universitas Indonesia',
+  description:
+    'Final-year Information Systems student at Universitas Indonesia, interested in product management and data analytics.',
+};
+
+export type ContactKind = 'linkedin' | 'github' | 'email' | 'medium';
+
+export const contacts: { kind: ContactKind; label: string; handle: string; url: string }[] = [
+  { kind: 'linkedin', label: 'LinkedIn', handle: 'in/rzkihdyh', url: 'https://www.linkedin.com/in/rzkihdyh/' },
+  { kind: 'github', label: 'GitHub', handle: '@rzkihdyh', url: 'https://github.com/rzkihdyh' },
+  { kind: 'email', label: 'Email', handle: 'rizkihidayatul22@gmail.com', url: 'mailto:rizkihidayatul22@gmail.com' },
+  { kind: 'medium', label: 'Medium', handle: '@rzkihdyh_', url: 'https://medium.com/@rzkihdyh_' },
+];
+
+export const MEDIUM_FEED = 'https://medium.com/feed/@rzkihdyh_';

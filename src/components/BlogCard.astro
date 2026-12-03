@@ -1,0 +1,80 @@
+---
+import type { Post } from '../lib/medium';
+import { formatDate } from '../lib/format';
+
+interface Props {
+  post: Post;
+  index?: number;
+}
+
+const { post, index = 0 } = Astro.props;
+---
+
+<li class="post" data-reveal style={`--reveal-i:${index % 3}`}>
+  <a class="post-link" href={post.url} target="_blank" rel="noopener noreferrer">
+    <time class="mono date" datetime={post.date}>{formatDate(post.date)}</time>
+    <h3 class="post-title">{post.title}</h3>
+    <p class="excerpt">{post.excerpt}</p>
+    <span class="mono read">Read on Medium <span class="arrow" aria-hidden="true">↗</span></span>
+    <span class="visually-hidden">(opens in a new tab)</span>
+  </a>
+</li>
+
+<style>
+  /* Global so cards rendered by the live refresh script get the same look. */
+  :global(.post-link) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    transition:
+      background-color var(--dur-2) var(--ease),
+      border-color var(--dur-2) var(--ease),
+      transform var(--dur-2) var(--ease);
+  }
+
+  :global(.post-link:hover) {
+    background: var(--surface);
+    border-color: var(--line-strong);
+  }
+
+  :global(.post-link:active) {
+    transform: scale(0.99);
+  }
+
+  :global(.post-link .date) {
+    color: var(--text-3);
+  }
+
+  :global(.post-title) {
+    margin-top: var(--space-3);
+    font-size: var(--fs-md);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  :global(.post-link .excerpt) {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-5);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(.post-link .read) {
+    margin-top: auto;
+    color: var(--text-2);
+    transition: color var(--dur-1);
+  }
+
+  :global(.post-link:hover .read) {
+    color: var(--text);
+  }
+</style>

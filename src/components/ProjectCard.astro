@@ -1,0 +1,124 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectMedia from './ProjectMedia.astro';
+import { slugifyCategory } from '../data/categories';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const { data, id } = project;
+const filterValues = data.categories.map(slugifyCategory).join('|');
+---
+
+<li
+  class="cell"
+  data-filter-values={filterValues}
+  data-reveal
+  style={`--reveal-i:${index % 2}; view-transition-name:card-${id}`}
+>
+  <a class="card" href={`/projects/${id}/`} data-preview={data.previewVideo ? '' : undefined}>
+    <ProjectMedia project={project} />
+    <div class="body">
+      <div class="title-row">
+        <h3 class="title">
+          {data.title}
+          <span class="arrow go" aria-hidden="true">↗</span>
+        </h3>
+        <span class="mono year">{data.year}</span>
+      </div>
+      <p class="summary">{data.summary}</p>
+      <p class="mono meta">{data.categories.join(' · ')}</p>
+    </div>
+  </a>
+</li>
+
+<style>
+  .cell[hidden] {
+    display: none;
+  }
+
+  .card {
+    display: block;
+    border-radius: var(--radius-sm);
+  }
+
+  .card:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .body {
+    padding-top: var(--space-4);
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .title {
+    font-size: var(--fs-md);
+    letter-spacing: -0.015em;
+  }
+
+  .go {
+    color: var(--text-3);
+    font-weight: 400;
+    margin-left: 2px;
+    opacity: 0;
+    transform: translate(-3px, 3px);
+    transition:
+      opacity var(--dur-2) var(--ease),
+      transform var(--dur-2) var(--ease);
+  }
+
+  .card:hover .go,
+  .card:focus-visible .go {
+    opacity: 1;
+    transform: none;
+  }
+
+  .year {
+    color: var(--text-3);
+  }
+
+  .summary {
+    margin-top: var(--space-1);
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .meta {
+    margin-top: var(--space-3);
+    color: var(--text-3);
+  }
+
+  @media (hover: none) {
+    .go {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  // Cards with a preview loop play it on hover (pointer devices only).
+  if (window.matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll<HTMLAnchorElement>('.card[data-preview]').forEach((card) => {
+      const video = card.querySelector<HTMLVideoElement>('video');
+      if (!video) return;
+      card.addEventListener('mouseenter', () => {
+        video.play().then(() => card.classList.add('is-playing')).catch(() => {});
+      });
+      card.addEventListener('mouseleave', () => {
+        card.classList.remove('is-playing');
+        video.pause();
+      });
+    });
+  }
+</script>
