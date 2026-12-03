@@ -1,23 +1,21 @@
 import type { APIRoute } from 'astro';
-import { fetchMediumPosts } from '../../lib/medium';
+import { fetchLivePosts } from '../../lib/blog/posts';
 
 // Runs on demand as a Vercel function; everything else on the site is static.
 export const prerender = false;
 
+const json = (body: unknown, init: ResponseInit & { cache: string }) =>
+  new Response(JSON.stringify(body), {
+    status: init.status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': init.cache },
+  });
+
 export const GET: APIRoute = async () => {
   try {
-    const posts = await fetchMediumPosts();
-    return new Response(JSON.stringify({ posts }), {
-      headers: {
-        'content-type': 'application/json; charset=utf-8',
-        // Cache at the edge for an hour, serve stale for a day while refreshing.
-        'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    });
-  } catch (err) {
-    return new Response(JSON.stringify({ posts: [], error: 'Medium feed unavailable' }), {
-      status: 502,
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-    });
+    const posts = await fetchLivePosts();
+    // Cached at the edge for an hour, served stale for a day while refreshing.
+    return json({ posts }, { cache: 'public, s-maxage=3600, stale-while-revalidate=86400' });
+  } catch {
+    return json({ posts: [], error: 'Medium feed unavailable' }, { status: 502, cache: 'no-store' });
   }
 };

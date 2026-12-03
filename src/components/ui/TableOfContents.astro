@@ -1,0 +1,75 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+<nav class="toc" aria-label="On this page">
+  <p class="mono toc-title">On this page</p>
+  <ol role="list">
+    {
+      headings.map((h) => (
+        <li>
+          <a href={`#${h.slug}`} data-toc-link={h.slug}>
+            {h.text}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .toc {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--space-5));
+    align-self: start;
+  }
+
+  .toc-title {
+    color: var(--text-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .toc ol {
+    display: grid;
+    gap: var(--space-2);
+    border-left: 1px solid var(--line);
+  }
+
+  .toc a {
+    display: block;
+    margin-left: -1px;
+    padding-left: var(--space-3);
+    border-left: 1px solid transparent;
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+    transition:
+      color var(--dur-1),
+      border-color var(--dur-2);
+  }
+
+  .toc a:hover {
+    color: var(--text-2);
+  }
+
+  .toc a.is-active {
+    color: var(--text);
+    border-left-color: var(--text);
+  }
+
+  @media (max-width: 48rem) {
+    .toc {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { initToc } from '../../scripts/toc';
+  initToc();
+</script>

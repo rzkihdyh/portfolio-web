@@ -1,0 +1,33 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<aside class="highlight">
+  <p class="mono label">{label}</p>
+  <p><slot /></p>
+</aside>
+
+<style>
+  .highlight {
+    margin-bottom: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border-left: 2px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .highlight .label {
+    color: var(--accent);
+    margin-bottom: var(--space-1);
+  }
+
+  .highlight p:last-child {
+    color: var(--text);
+  }
+
+  /* Long-form content from the Markdown body */
+</style>

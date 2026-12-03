@@ -1,0 +1,43 @@
+---
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import FilterBar from '../components/ui/FilterBar.astro';
+import ProjectCard from '../components/projects/ProjectCard.astro';
+import { getProjects, getProjectFilters } from '../lib/projects';
+
+const projects = await getProjects();
+const filters = getProjectFilters(projects);
+---
+
+<section id="projects" class="section container" aria-labelledby="projects-title" data-filter-group>
+  <SectionHeader
+    id="projects"
+    title="Projects"
+    lede="Products I’ve helped shape and build, from iOS apps and web platforms to data work."
+  >
+    <div class="filter-wrap">
+      <FilterBar label="Filter projects by category" options={filters} total={projects.length} />
+    </div>
+  </SectionHeader>
+  <ul class="grid" role="list">
+    {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+  </ul>
+</section>
+
+<style>
+  .filter-wrap {
+    margin-top: var(--space-6);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-7) var(--space-5);
+  }
+
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+  }
+</style>

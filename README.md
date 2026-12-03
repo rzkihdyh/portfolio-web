@@ -6,18 +6,50 @@ Personal portfolio built with [Astro](https://astro.build), deployed on Vercel.
 npm install
 npm run dev      # http://localhost:4321
 npm run build
+npm run check    # type-check
 ```
 
-## Where things live
+## Structure
+
+```
+src/
+├── pages/            Routes only: compose sections, no logic of their own
+│   ├── index.astro             Home = About, Experience, Projects, Awards, Blog
+│   ├── projects/[slug].astro   One page per project file
+│   └── api/medium.json.ts      Live Medium feed (Vercel function)
+├── sections/         One component per home-page section
+├── components/       Reusable pieces, grouped by feature
+│   ├── layout/       Nav, Footer, ThemeToggle, BrandMark
+│   ├── ui/           Generic building blocks: SectionHeader, FilterBar, ContactLinks, Icon, Prose, Callout, TableOfContents
+│   ├── experience/   TimelineItem
+│   ├── projects/     ProjectCard, ProjectMedia, ProjectHeader, ProjectFacts, YouTubeEmbed
+│   ├── awards/       AwardItem
+│   └── blog/         BlogCard
+├── content/projects/ Project write-ups (Markdown)
+├── data/             Plain content: profile, experience, awards, categories
+├── lib/              Data access + helpers (getProjects, getAwards, getLatestPosts, formatDate)
+├── scripts/          Browser behaviour, one module each (filters, theme, nav, reveal, blog refresh…)
+├── types/            Shared TypeScript types
+├── styles/           tokens · base · layout · motion (global.css imports them)
+└── assets/logos/     Organisation logos for the timeline
+```
+
+How it is split:
+
+- **One job per file.** Pages compose, sections lay out, components render, `lib/` fetches and shapes data, `scripts/` handle interaction.
+- **Add content without touching code.** A new project is a new Markdown file; a new role, award or category is one entry in `data/`. Filters are driven by `data-filter-*` attributes, so any section can reuse them.
+- **Components depend on types, not sources.** Sections ask `lib/` for data (`getProjects()`, `getLatestPosts()`), so the blog source or project storage can change without editing the UI.
+
+## Editing content
 
 | What | File |
 | --- | --- |
-| Intro + contact links | `src/data/profile.ts`, `src/pages/index.astro` |
-| Experience timeline | `src/data/experience.ts` |
+| Intro + contact links | `src/data/profile.ts`, `src/sections/About.astro` |
+| Experience timeline (+ logos) | `src/data/experience.ts`, `src/assets/logos/` |
 | Awards & scholarships | `src/data/awards.ts` |
 | Projects (one file each) | `src/content/projects/*.md` |
 | Project filter categories | `src/data/categories.ts` |
-| Design tokens (colors, type, spacing) | `src/styles/global.css` |
+| Design tokens (colors, type, spacing) | `src/styles/tokens.css` |
 
 ## Projects
 

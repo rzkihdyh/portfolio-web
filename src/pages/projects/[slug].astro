@@ -1,265 +1,65 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import ProjectMedia from '../../components/ProjectMedia.astro';
-import YouTube from '../../components/YouTube.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectHeader from '../../components/projects/ProjectHeader.astro';
+import ProjectMedia from '../../components/projects/ProjectMedia.astro';
+import YouTubeEmbed from '../../components/projects/YouTubeEmbed.astro';
+import ProjectFacts from '../../components/projects/ProjectFacts.astro';
+import TableOfContents from '../../components/ui/TableOfContents.astro';
+import Callout from '../../components/ui/Callout.astro';
+import Prose from '../../components/ui/Prose.astro';
+import { getProjects, type Project } from '../../lib/projects';
 
 export async function getStaticPaths() {
-  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-  return projects.map((project, i) => ({
-    params: { slug: project.id },
-    props: { project, next: projects[(i + 1) % projects.length] },
-  }));
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
 
 interface Props {
-  project: CollectionEntry<'projects'>;
-  next: CollectionEntry<'projects'>;
+  project: Project;
 }
 
-const { project, next } = Astro.props;
+const { project } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
 const sections = headings.filter((h) => h.depth === 2);
+// A table of contents only earns its place once a page grows into a case study.
 const showToc = sections.length >= 3;
-
-const facts = [
-  { label: 'Timeline', value: data.period },
-  { label: 'Issued by', value: data.issuer },
-  { label: 'My role', value: data.roles.join(', ') },
-  { label: 'Category', value: data.categories.join(', ') },
-];
 ---
 
-<Base title={data.title} description={data.summary}>
+<BaseLayout title={data.title} description={data.summary}>
   <article class="container project">
-    <a class="mono back" href="/#projects"><span class="back-arrow" aria-hidden="true">←</span> All projects</a>
-
-    <header class="intro">
-      <p class="mono tagline" data-reveal>{data.tagline}</p>
-      <h1 data-reveal style="--reveal-i:1">{data.title}</h1>
-      {data.fullTitle && <p class="full serif" data-reveal style="--reveal-i:1">{data.fullTitle}</p>}
-      <p class="lede" data-reveal style="--reveal-i:2">{data.summary}</p>
-
-      {
-        data.links.length > 0 && (
-          <ul class="links" role="list" data-reveal style="--reveal-i:3">
-            {data.links.map((l) => (
-              <li>
-                <a class="btn" href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.label} <span class="arrow" aria-hidden="true">↗</span>
-                  <span class="visually-hidden">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </header>
+    <ProjectHeader project={project} />
 
     <div class="visual">
-      {data.youtube ? <YouTube id={data.youtube} title={`${data.title} video`} project={project} /> : <ProjectMedia project={project} size="hero" eager />}
-    </div>
-
-    <dl class="facts" data-reveal>
       {
-        facts.map((f) => (
-          <div class="fact">
-            <dt class="mono">{f.label}</dt>
-            <dd>{f.value}</dd>
-          </div>
-        ))
-      }
-      {
-        data.stack.length > 0 && (
-          <div class="fact stack">
-            <dt class="mono">Tech stack</dt>
-            <dd>
-              <ul class="chips" role="list">
-                {data.stack.map((s) => (
-                  <li class="chip mono">{s}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
+        data.youtube ? (
+          <YouTubeEmbed id={data.youtube} title={`${data.title} video`} project={project} />
+        ) : (
+          <ProjectMedia project={project} size="hero" eager />
         )
       }
-    </dl>
+    </div>
+
+    <ProjectFacts project={project} />
 
     <div class:list={['content', { 'has-toc': showToc }]}>
-      {
-        showToc && (
-          <nav class="toc" aria-label="On this page">
-            <p class="mono toc-title">On this page</p>
-            <ol role="list">
-              {sections.map((h) => (
-                <li>
-                  <a href={`#${h.slug}`} data-toc-link={h.slug}>
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )
-      }
-
-      <div class="prose" data-reveal>
-        {
-          data.highlight && (
-            <aside class="highlight">
-              <p class="mono label">Recognition</p>
-              <p>{data.highlight}</p>
-            </aside>
-          )
-        }
+      {showToc && <TableOfContents headings={sections} />}
+      <Prose>
+        {data.highlight && <Callout label="Recognition">{data.highlight}</Callout>}
         <Content />
-      </div>
+      </Prose>
     </div>
   </article>
-
-  <section class="container up-next" aria-labelledby="next-title">
-    <h2 id="next-title" class="mono next-label">Next project</h2>
-    <ul class="next-grid" role="list">
-      <ProjectCard project={next} index={0} />
-    </ul>
-  </section>
-</Base>
+</BaseLayout>
 
 <style>
   .project {
     padding-top: var(--space-6);
   }
 
-  .back {
-    display: inline-flex;
-    gap: 6px;
-    color: var(--text-2);
-    transition: color var(--dur-1);
-  }
-
-  .back:hover {
-    color: var(--text);
-  }
-
-  .back-arrow {
-    display: inline-block;
-    transition: transform var(--dur-2) var(--ease);
-  }
-
-  .back:hover .back-arrow {
-    transform: translateX(-3px);
-  }
-
-  .intro {
-    padding-top: clamp(2.5rem, 7vw, 5rem);
-    max-width: 44rem;
-  }
-
-  .tagline {
-    color: var(--text-3);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 11px;
-  }
-
-  h1 {
-    margin-top: var(--space-3);
-    font-size: var(--fs-display);
-    font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 0.98;
-  }
-
-  .full {
-    margin-top: var(--space-3);
-    font-size: var(--fs-lg);
-    font-style: italic;
-    color: var(--text-2);
-  }
-
-  .lede {
-    margin-top: var(--space-5);
-    font-size: var(--fs-lg);
-    line-height: 1.45;
-    letter-spacing: -0.015em;
-  }
-
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-5);
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0.55rem 0.95rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    font-size: var(--fs-sm);
-    transition:
-      background-color var(--dur-1),
-      border-color var(--dur-1),
-      color var(--dur-1);
-  }
-
-  .links li:first-child .btn {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--bg);
-  }
-
-  .btn:hover {
-    background: var(--surface);
-  }
-
-  .links li:first-child .btn:hover {
-    background: color-mix(in srgb, var(--text) 85%, var(--bg));
-  }
-
   .visual {
     margin-top: var(--space-7);
-  }
-
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-5);
-    margin-top: var(--space-6);
-    padding-block: var(--space-5);
-    border-block: 1px solid var(--line);
-  }
-
-  .fact dt {
-    color: var(--text-3);
-    margin-bottom: var(--space-1);
-  }
-
-  .fact dd {
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-  }
-
-  .stack {
-    grid-column: 1 / -1;
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 2px;
-  }
-
-  .chip {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-2);
   }
 
   .content {
@@ -272,176 +72,9 @@ const facts = [
     gap: var(--space-7);
   }
 
-  .toc {
-    position: sticky;
-    top: calc(var(--nav-h) + var(--space-5));
-    align-self: start;
-  }
-
-  .toc-title {
-    color: var(--text-3);
-    margin-bottom: var(--space-3);
-  }
-
-  .toc ol {
-    display: grid;
-    gap: var(--space-2);
-    border-left: 1px solid var(--line);
-  }
-
-  .toc a {
-    display: block;
-    margin-left: -1px;
-    padding-left: var(--space-3);
-    border-left: 1px solid transparent;
-    font-size: var(--fs-sm);
-    color: var(--text-3);
-    transition:
-      color var(--dur-1),
-      border-color var(--dur-2);
-  }
-
-  .toc a:hover {
-    color: var(--text-2);
-  }
-
-  .toc a.is-active {
-    color: var(--text);
-    border-left-color: var(--text);
-  }
-
-  .highlight {
-    margin-bottom: var(--space-6);
-    padding: var(--space-4) var(--space-5);
-    border-left: 2px solid var(--accent);
-    background: var(--accent-soft);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  }
-
-  .highlight .label {
-    color: var(--accent);
-    margin-bottom: var(--space-1);
-  }
-
-  .highlight p:last-child {
-    color: var(--text);
-  }
-
-  /* Long-form content from the Markdown body */
-  .prose {
-    max-width: 40rem;
-    color: var(--text-2);
-    font-size: 1.0625rem;
-    line-height: 1.7;
-  }
-
-  .prose :global(h2) {
-    color: var(--text);
-    font-size: var(--fs-xl);
-    margin-top: var(--space-7);
-    margin-bottom: var(--space-4);
-    scroll-margin-top: calc(var(--nav-h) + var(--space-5));
-  }
-
-  .prose :global(h2:first-of-type) {
-    margin-top: 0;
-  }
-
-  .prose :global(h3) {
-    color: var(--text);
-    font-size: var(--fs-md);
-    margin-top: var(--space-6);
-    margin-bottom: var(--space-3);
-  }
-
-  .prose :global(p + p) {
-    margin-top: var(--space-4);
-  }
-
-  .prose :global(strong) {
-    color: var(--text);
-    font-weight: 560;
-  }
-
-  .prose :global(a) {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
-  }
-
-  .prose :global(ul),
-  .prose :global(ol) {
-    padding-left: 1.2em;
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .prose :global(* + ul),
-  .prose :global(* + ol) {
-    margin-top: var(--space-4);
-  }
-
-  .prose :global(ul + p),
-  .prose :global(ol + p) {
-    margin-top: var(--space-5);
-  }
-
-  .prose :global(li::marker) {
-    color: var(--text-3);
-  }
-
-  .prose :global(img) {
-    border-radius: var(--radius-sm);
-    margin-block: var(--space-6);
-  }
-
-  .up-next {
-    padding-block: var(--space-7) var(--space-8);
-    border-top: 1px solid var(--line);
-  }
-
-  .next-label {
-    color: var(--text-3);
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    margin-bottom: var(--space-5);
-  }
-
-  .next-grid {
-    max-width: 28rem;
-  }
-
   @media (max-width: 48rem) {
-    .facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .content.has-toc {
       grid-template-columns: 1fr;
     }
-
-    .toc {
-      display: none;
-    }
   }
 </style>
-
-<script>
-  // Highlight the section in view in the table of contents.
-  const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
-  if (links.length && 'IntersectionObserver' in window) {
-    const targets = [...links].map((a) => document.getElementById(a.dataset.tocLink!)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            links.forEach((a) => a.classList.toggle('is-active', a.dataset.tocLink === e.target.id));
-          }
-        }
-      },
-      { rootMargin: '0px 0px -70% 0px' },
-    );
-    targets.forEach((t) => io.observe(t));
-  }
-</script>

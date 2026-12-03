@@ -1,0 +1,63 @@
+---
+/**
+ * Personal mark: an R whose leg runs on into the foot of an L (Rizki Laeli),
+ * ending in a single accent dot, like the last point on a chart.
+ */
+interface Props {
+  size?: number;
+}
+
+const { size = 28 } = Astro.props;
+---
+
+<svg class="mark" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
+  <path
+    class="stroke"
+    pathLength="1"
+    d="M8 26V6h7.5a5.5 5.5 0 0 1 0 11H8M13.5 17 19 26h4.5"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+  <circle class="dot" cx="27.4" cy="26" r="2"></circle>
+</svg>
+
+<style>
+  .mark {
+    flex: none;
+    overflow: visible;
+  }
+
+  .dot {
+    fill: var(--accent);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* Redraw the letterform when the parent link is hovered */
+  :global(a:hover) > .mark .stroke,
+  :global(a:focus-visible) > .mark .stroke {
+    animation: draw 700ms var(--ease);
+  }
+
+  :global(a:hover) > .mark .dot,
+  :global(a:focus-visible) > .mark .dot {
+    transform: scale(1.35);
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

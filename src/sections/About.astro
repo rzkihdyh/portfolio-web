@@ -1,0 +1,92 @@
+---
+import ContactLinks from '../components/ui/ContactLinks.astro';
+import { profile } from '../data/profile';
+---
+
+<section class="about container" aria-labelledby="about-title">
+  <p class="mono eyebrow" data-reveal>{profile.school}</p>
+  <h1 id="about-title" class="hello" data-reveal style="--reveal-i:1">
+    Hi! I’m <span class="first">{profile.firstName}</span> {profile.lastName}
+  </h1>
+  <div class="intro" data-reveal style="--reveal-i:2">
+    <p class="lead">
+      I’m a final-year Information Systems student at Universitas Indonesia, interested in
+      <em class="serif">product management</em> and <em class="serif">data analytics</em>.
+    </p>
+  </div>
+  <div class="reach" data-reveal style="--reveal-i:3">
+    <ContactLinks />
+    <a class="mono jump" href="#projects">See my work <span class="arrow-down" aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-top: clamp(4rem, 10vw, 8rem);
+    padding-bottom: var(--space-8);
+  }
+
+  .eyebrow {
+    color: var(--text-3);
+    margin-bottom: var(--space-5);
+  }
+
+  .hello {
+    font-size: var(--fs-display);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  .first {
+    color: var(--accent);
+  }
+
+  .intro {
+    margin-top: var(--space-6);
+    max-width: 38rem;
+    display: grid;
+    gap: var(--space-4);
+    color: var(--text-2);
+  }
+
+  .lead {
+    font-size: var(--fs-lg);
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .lead em {
+    font-size: 1.12em;
+    font-style: italic;
+    color: var(--text);
+  }
+
+  .reach {
+    margin-top: var(--space-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  .jump {
+    color: var(--text-2);
+    transition: color var(--dur-1);
+  }
+
+  .jump:hover {
+    color: var(--text);
+  }
+
+  .arrow-down {
+    display: inline-block;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .jump:hover .arrow-down {
+    transform: translateY(3px);
+  }
+</style>

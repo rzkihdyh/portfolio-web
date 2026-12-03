@@ -1,6 +1,10 @@
 ---
-import type { Post } from '../lib/medium';
-import { formatDate } from '../lib/format';
+/**
+ * One Medium post. The [data-field] hooks let scripts/blog-refresh.ts clone this
+ * same markup (from a <template>) for posts fetched live.
+ */
+import type { Post } from '../../types';
+import { formatDate } from '../../lib/format';
 
 interface Props {
   post: Post;
@@ -11,18 +15,17 @@ const { post, index = 0 } = Astro.props;
 ---
 
 <li class="post" data-reveal style={`--reveal-i:${index % 3}`}>
-  <a class="post-link" href={post.url} target="_blank" rel="noopener noreferrer">
-    <time class="mono date" datetime={post.date}>{formatDate(post.date)}</time>
-    <h3 class="post-title">{post.title}</h3>
-    <p class="excerpt">{post.excerpt}</p>
+  <a class="post-link" href={post.url} target="_blank" rel="noopener noreferrer" data-field="link">
+    <time class="mono date" datetime={post.date} data-field="date">{formatDate(post.date)}</time>
+    <h3 class="title" data-field="title">{post.title}</h3>
+    <p class="excerpt" data-field="excerpt">{post.excerpt}</p>
     <span class="mono read">Read on Medium <span class="arrow" aria-hidden="true">↗</span></span>
     <span class="visually-hidden">(opens in a new tab)</span>
   </a>
 </li>
 
 <style>
-  /* Global so cards rendered by the live refresh script get the same look. */
-  :global(.post-link) {
+  .post-link {
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -36,27 +39,27 @@ const { post, index = 0 } = Astro.props;
       transform var(--dur-2) var(--ease);
   }
 
-  :global(.post-link:hover) {
+  .post-link:hover {
     background: var(--surface);
     border-color: var(--line-strong);
   }
 
-  :global(.post-link:active) {
+  .post-link:active {
     transform: scale(0.99);
   }
 
-  :global(.post-link .date) {
+  .date {
     color: var(--text-3);
   }
 
-  :global(.post-title) {
+  .title {
     margin-top: var(--space-3);
     font-size: var(--fs-md);
     line-height: 1.3;
     letter-spacing: -0.015em;
   }
 
-  :global(.post-link .excerpt) {
+  .excerpt {
     margin-top: var(--space-2);
     margin-bottom: var(--space-5);
     color: var(--text-2);
@@ -68,13 +71,13 @@ const { post, index = 0 } = Astro.props;
     overflow: hidden;
   }
 
-  :global(.post-link .read) {
+  .read {
     margin-top: auto;
     color: var(--text-2);
     transition: color var(--dur-1);
   }
 
-  :global(.post-link:hover .read) {
+  .post-link:hover .read {
     color: var(--text);
   }
 </style>

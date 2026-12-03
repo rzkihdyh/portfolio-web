@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import type { Experience } from '../../types';
+
+interface Props {
+  item: Experience;
+  index: number;
+}
+
+const { item, index } = Astro.props;
+const initials = item.organization
+  .split(/\s+/)
+  .filter((w) => /^[A-Z]/.test(w))
+  .slice(0, 2)
+  .map((w) => w[0])
+  .join('');
+---
+
+<li class="entry" data-reveal style={`--reveal-i:${index % 3}`}>
+  <div class="rail" aria-hidden="true">
+    <span class:list={['logo', { fill: item.logo?.fill }]}>
+      {
+        item.logo ? (
+          <Image src={item.logo.src} alt="" width={80} height={80} class="logo-img" />
+        ) : (
+          <span class="initials">{initials}</span>
+        )
+      }
+    </span>
+  </div>
+  <div class="body">
+    <div class="head">
+      <h3 class="org">{item.organization}</h3>
+      <p class="mono period">{item.period}</p>
+    </div>
+    <p class="role">
+      {item.role}{item.location && <span class="loc"> · {item.location}</span>}
+    </p>
+    <ul class="points">
+      {item.points.map((p) => <li>{p}</li>)}
+    </ul>
+  </div>
+</li>
+
+<style>
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-bottom: var(--space-7);
+  }
+
+  .entry:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Line joining one logo to the next */
+  .rail {
+    position: relative;
+  }
+
+  .entry:not(:last-child) .rail::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(2.5rem + var(--space-2));
+    bottom: calc(-1 * var(--space-7) + var(--space-2));
+    width: 1px;
+    background: var(--line-strong);
+  }
+
+  /* Logo tile stays white in both themes so brand colours render correctly */
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 6px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .logo.fill {
+    padding: 0;
+    border: 0;
+  }
+
+  .logo :global(.logo-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .logo.fill :global(.logo-img) {
+    object-fit: cover;
+  }
+
+  .initials {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #57534e;
+  }
+
+  .entry:hover .logo {
+    transform: translateY(-1px) rotate(-3deg);
+  }
+
+  .body {
+    padding-top: 1px;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .org {
+    font-size: var(--fs-md);
+    letter-spacing: -0.015em;
+  }
+
+  .period {
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+
+  .role {
+    margin-top: 2px;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  .loc {
+    color: var(--text-3);
+  }
+
+  .points {
+    margin-top: var(--space-3);
+    padding-left: 1.1em;
+    color: var(--text-2);
+    font-size: 0.9375rem;
+    max-width: 40rem;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .points li::marker {
+    color: var(--text-3);
+  }
+
+  @media (max-width: 40rem) {
+    .entry {
+      gap: var(--space-3);
+    }
+
+    .head {
+      flex-direction: column-reverse;
+    }
+  }
+</style>

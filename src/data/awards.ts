@@ -1,15 +1,4 @@
-export type AwardType = 'scholarship' | 'competition';
-
-export interface Award {
-  type: AwardType;
-  title: string;
-  organization: string;
-  /** Display date, e.g. "Nov 2026". */
-  date: string;
-  description: string;
-  /** Optional internal or external link, e.g. the related project. */
-  link?: { label: string; href: string };
-}
+import type { Award, AwardType } from '../types';
 
 export const AWARD_FILTERS: { value: AwardType; label: string }[] = [
   { value: 'scholarship', label: 'Scholarships' },

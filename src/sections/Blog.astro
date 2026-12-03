@@ -1,0 +1,61 @@
+---
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import BlogCard from '../components/blog/BlogCard.astro';
+import { getLatestPosts } from '../lib/blog/posts';
+import { medium } from '../data/profile';
+
+const LIMIT = 6;
+// Baked in at build time, then refreshed in the browser from /api/medium.json.
+const posts = await getLatestPosts(LIMIT);
+const blank = { title: '', url: medium.profileUrl, date: '', excerpt: '' };
+---
+
+<section id="blog" class="section container" aria-labelledby="blog-title">
+  <SectionHeader id="blog" title="Blog" lede="Notes on what I’m learning, building, and figuring out along the way.">
+    <a slot="aside" class="mono all-posts" href={medium.profileUrl} target="_blank" rel="noopener noreferrer">
+      <span class="link">All posts on Medium</span> <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+  </SectionHeader>
+  <ul class="posts" role="list" data-posts data-limit={LIMIT}>
+    {posts.map((post, i) => <BlogCard post={post} index={i} />)}
+  </ul>
+  <template data-post-template><BlogCard post={blank} /></template>
+</section>
+
+<style>
+  .all-posts {
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  .all-posts:hover {
+    color: var(--text);
+  }
+
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 56rem) {
+    .posts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .posts {
+      grid-template-columns: 1fr;
+    }
+
+    .all-posts {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { refreshPosts } from '../scripts/blog-refresh';
+  refreshPosts();
+</script>

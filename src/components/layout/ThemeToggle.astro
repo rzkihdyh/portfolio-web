@@ -65,34 +65,6 @@
 </style>
 
 <script>
-  const root = document.documentElement;
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-
-  const current = () => (root.dataset.theme as 'light' | 'dark' | undefined) ?? (media.matches ? 'dark' : 'light');
-
-  const sync = () => {
-    const scheme = current();
-    root.dataset.scheme = scheme;
-    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
-      btn.setAttribute('aria-label', scheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-    });
-  };
-
-  sync();
-  media.addEventListener('change', sync);
-
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const next = current() === 'dark' ? 'light' : 'dark';
-      // Picking the system's own scheme clears the override, so the site keeps following the system.
-      const system = media.matches ? 'dark' : 'light';
-      if (next === system) delete root.dataset.theme;
-      else root.dataset.theme = next;
-      try {
-        if (next === system) localStorage.removeItem('theme');
-        else localStorage.setItem('theme', next);
-      } catch {}
-      sync();
-    }),
-  );
+  import { initThemeToggle } from '../../scripts/theme';
+  initThemeToggle();
 </script>

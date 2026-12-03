@@ -1,0 +1,85 @@
+---
+import type { Project } from '../../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { data } = Astro.props.project;
+const facts = [
+  { label: 'Timeline', value: data.period },
+  { label: 'Issued by', value: data.issuer },
+  { label: 'My role', value: data.roles.join(', ') },
+  { label: 'Category', value: data.categories.join(', ') },
+];
+---
+
+<dl class="facts" data-reveal>
+  {
+    facts.map((f) => (
+      <div class="fact">
+        <dt class="mono">{f.label}</dt>
+        <dd>{f.value}</dd>
+      </div>
+    ))
+  }
+  {
+    data.stack.length > 0 && (
+      <div class="fact stack">
+        <dt class="mono">Tech stack</dt>
+        <dd>
+          <ul class="chips" role="list">
+            {data.stack.map((s) => (
+              <li class="chip mono">{s}</li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--line);
+  }
+
+  .fact dt {
+    color: var(--text-3);
+    margin-bottom: var(--space-1);
+  }
+
+  .fact dd {
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+
+  .stack {
+    grid-column: 1 / -1;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .chip {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-2);
+  }
+
+  @media (max-width: 48rem) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

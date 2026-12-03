@@ -1,16 +1,8 @@
 /**
- * Minimal Medium RSS reader. No dependencies, so it runs at build time,
- * inside the /api/medium.json function, and from `node` for the snapshot script.
+ * Medium RSS reader: turns a feed into Post objects. It has no imports beyond
+ * types, so it runs at build time, inside the API function, and under plain `node`.
  */
-export interface Post {
-  title: string;
-  url: string;
-  /** ISO date string. */
-  date: string;
-  excerpt: string;
-}
-
-const FEED_URL = 'https://medium.com/feed/@rzkihdyh_';
+import type { Post } from '../../types';
 
 const ENTITIES: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', mdash: '—', ndash: '–',
@@ -59,8 +51,8 @@ export function parseFeed(xml: string): Post[] {
     .filter((p) => p.title && p.url);
 }
 
-export async function fetchMediumPosts(timeoutMs = 6000): Promise<Post[]> {
-  const res = await fetch(FEED_URL, {
+export async function fetchMediumPosts(feedUrl: string, timeoutMs = 6000): Promise<Post[]> {
+  const res = await fetch(feedUrl, {
     headers: { 'user-agent': 'Mozilla/5.0 (portfolio feed reader)', accept: 'application/rss+xml, text/xml' },
     signal: AbortSignal.timeout(timeoutMs),
   });

@@ -4,10 +4,10 @@
  * Used by cards (size="card") and the detail page (size="hero").
  */
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import type { Project } from '../../lib/projects';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
+  project: Project;
   size?: 'card' | 'hero';
   eager?: boolean;
 }

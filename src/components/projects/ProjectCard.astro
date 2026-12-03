@@ -1,10 +1,10 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import ProjectMedia from './ProjectMedia.astro';
-import { slugifyCategory } from '../data/categories';
+import { slugifyCategory } from '../../data/categories';
+import type { Project } from '../../lib/projects';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
+  project: Project;
   index: number;
 }
 
@@ -107,18 +107,6 @@ const filterValues = data.categories.map(slugifyCategory).join('|');
 </style>
 
 <script>
-  // Cards with a preview loop play it on hover (pointer devices only).
-  if (window.matchMedia('(hover: hover)').matches) {
-    document.querySelectorAll<HTMLAnchorElement>('.card[data-preview]').forEach((card) => {
-      const video = card.querySelector<HTMLVideoElement>('video');
-      if (!video) return;
-      card.addEventListener('mouseenter', () => {
-        video.play().then(() => card.classList.add('is-playing')).catch(() => {});
-      });
-      card.addEventListener('mouseleave', () => {
-        card.classList.remove('is-playing');
-        video.pause();
-      });
-    });
-  }
+  import { initCardPreviews } from '../../scripts/card-preview';
+  initCardPreviews();
 </script>

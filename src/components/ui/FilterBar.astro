@@ -3,9 +3,11 @@
  * Text tabs that filter items in the same [data-filter-group].
  * Items declare their values in data-filter-values="a|b".
  */
+import type { FilterOption } from '../../types';
+
 interface Props {
   label: string;
-  options: { value: string; label: string; count: number }[];
+  options: FilterOption[];
   total: number;
 }
 
@@ -108,41 +110,6 @@ const { label, options, total } = Astro.props;
 </style>
 
 <script>
-  type Doc = Document & { startViewTransition?: (cb: () => void) => unknown };
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  document.querySelectorAll<HTMLElement>('[data-filter-group]').forEach((group) => {
-    const buttons = group.querySelectorAll<HTMLButtonElement>('[data-filter]');
-    const items = group.querySelectorAll<HTMLElement>('[data-filter-values]');
-    const status = group.querySelector<HTMLElement>('[data-filter-status]');
-
-    const apply = (value: string) => {
-      let shown = 0;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
-      items.forEach((item) => {
-        const match = value === 'all' || item.dataset.filterValues!.split('|').includes(value);
-        item.hidden = !match;
-        if (match) {
-          shown++;
-          item.classList.add('is-in'); // never leave a filtered-in item waiting on the reveal observer
-        }
-      });
-      if (status) status.textContent = `Showing ${shown} item${shown === 1 ? '' : 's'}`;
-    };
-
-    buttons.forEach((b) =>
-      b.addEventListener('click', () => {
-        if (b.getAttribute('aria-pressed') === 'true') return;
-        const value = b.dataset.filter!;
-        const doc = document as Doc;
-        if (doc.startViewTransition && !reduce.matches) {
-          group.classList.add('is-filtering');
-          const t = doc.startViewTransition(() => apply(value)) as { finished?: Promise<void> };
-          t.finished?.finally(() => group.classList.remove('is-filtering'));
-        } else {
-          apply(value);
-        }
-      }),
-    );
-  });
+  import { initFilters } from '../../scripts/filters';
+  initFilters();
 </script>

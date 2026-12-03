@@ -1,0 +1,18 @@
+---
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import TimelineItem from '../components/experience/TimelineItem.astro';
+import { experience } from '../data/experience';
+---
+
+<section id="experience" class="section container" aria-labelledby="experience-title">
+  <SectionHeader id="experience" title="Experience" />
+  <ol class="timeline" role="list">
+    {experience.map((item, i) => <TimelineItem item={item} index={i} />)}
+  </ol>
+</section>
+
+<style>
+  .timeline {
+    max-width: 46rem;
+  }
+</style>

@@ -1,15 +1,14 @@
-export interface Experience {
-  organization: string;
-  role: string;
-  /** Free-form period label, e.g. "Mar – Dec 2026". */
-  period: string;
-  location?: string;
-  points: string[];
-}
+import type { Experience } from '../types';
+import apple from '../assets/logos/apple.svg';
+import fasilkom from '../assets/logos/fasilkom-ui.png';
+import fuki from '../assets/logos/fuki.png';
+import compfest from '../assets/logos/compfest.png';
+import aiesec from '../assets/logos/aiesec.svg';
 
 export const experience: Experience[] = [
   {
     organization: 'Apple Developer Academy @BINUS',
+    logo: { src: apple },
     role: 'Product & iOS Developer',
     period: 'Mar – Dec 2026',
     location: 'Tangerang',
@@ -21,6 +20,7 @@ export const experience: Experience[] = [
   },
   {
     organization: 'Fakultas Ilmu Komputer, Universitas Indonesia',
+    logo: { src: fasilkom },
     role: 'Teaching Assistant',
     period: 'Jun – Dec 2026',
     points: [
@@ -31,6 +31,7 @@ export const experience: Experience[] = [
   },
   {
     organization: 'Forum Ukhuwah dan Kajian Islam (FUKI) Fasilkom UI',
+    logo: { src: fuki },
     role: 'IT Project Manager',
     period: 'May – Dec 2025',
     points: [
@@ -41,6 +42,7 @@ export const experience: Experience[] = [
   },
   {
     organization: 'COMPFEST',
+    logo: { src: compfest },
     role: 'Vice Manager of Finance',
     period: 'Mar 2025 – Feb 2026',
     points: [
@@ -50,6 +52,7 @@ export const experience: Experience[] = [
   },
   {
     organization: 'AIESEC Universitas Indonesia',
+    logo: { src: aiesec, fill: true },
     role: 'Future Leader Delegate',
     period: 'Oct 2024 – Jan 2025',
     points: ['Selected for a 3-month youth leadership program focused on leadership development and social impact.'],

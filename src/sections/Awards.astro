@@ -1,0 +1,30 @@
+---
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import FilterBar from '../components/ui/FilterBar.astro';
+import AwardItem from '../components/awards/AwardItem.astro';
+import { getAwards, getAwardFilters } from '../lib/awards';
+
+const awards = getAwards();
+const filters = getAwardFilters(awards);
+---
+
+<section id="awards" class="section container" aria-labelledby="awards-title" data-filter-group>
+  <SectionHeader id="awards" title="Awards">
+    <div class="filter-wrap">
+      <FilterBar label="Filter awards by type" options={filters} total={awards.length} />
+    </div>
+  </SectionHeader>
+  <ol class="awards" role="list">
+    {awards.map((a, i) => <AwardItem award={a} index={i} />)}
+  </ol>
+</section>
+
+<style>
+  .filter-wrap {
+    margin-top: var(--space-6);
+  }
+
+  .awards {
+    margin-top: calc(-1 * var(--space-5));
+  }
+</style>
