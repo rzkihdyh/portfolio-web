@@ -10,6 +10,7 @@ const facts = [
   { label: 'Timeline', value: data.period },
   { label: 'Issued by', value: data.issuer },
   { label: 'My role', value: data.roles.join(', ') },
+  ...(data.team ? [{ label: 'Team', value: data.team }] : []),
   { label: 'Category', value: data.categories.join(', ') },
 ];
 ---
@@ -42,7 +43,7 @@ const facts = [
 <style>
   .facts {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     gap: var(--space-5);
     margin-top: var(--space-6);
     padding-block: var(--space-5);

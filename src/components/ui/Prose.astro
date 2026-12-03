@@ -70,8 +70,28 @@
     color: var(--text-3);
   }
 
-  .prose :global(img) {
-    border-radius: var(--radius-sm);
+  /*
+   * Figures: an image with an optional caption written as *italic text*
+   * on the next line of the same paragraph.
+   */
+  .prose :global(p:has(> img)) {
     margin-block: var(--space-6);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .prose :global(p:has(> img) img) {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .prose :global(p:has(> img) em) {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+    line-height: 1.5;
   }
 </style>

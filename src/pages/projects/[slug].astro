@@ -48,6 +48,7 @@ const showToc = sections.length >= 3;
       <Prose>
         {data.highlight && <Callout label="Recognition">{data.highlight}</Callout>}
         <Content />
+        {data.credits && <p class="credits mono">{data.credits}</p>}
       </Prose>
     </div>
   </article>
@@ -70,6 +71,13 @@ const showToc = sections.length >= 3;
     display: grid;
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: var(--space-7);
+  }
+
+  .credits {
+    margin-top: var(--space-7);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    color: var(--text-3);
   }
 
   @media (max-width: 48rem) {

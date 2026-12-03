@@ -23,6 +23,8 @@ const projects = defineCollection({
       year: z.number(),
       issuer: z.string(),
       roles: z.array(z.string()),
+      /** Team size or names, e.g. "5 people". */
+      team: z.string().optional(),
       categories: z.array(z.enum(CATEGORIES)).min(1),
       stack: z.array(z.string()).default([]),
       /** Award or recognition tied to the project. */
@@ -35,6 +37,8 @@ const projects = defineCollection({
       coverAlt: z.string().optional(),
       /** Short muted loop in public/projects/<slug>/, played on card hover. */
       previewVideo: z.string().optional(),
+      /** Attribution for visuals not made by me, shown under the write-up. */
+      credits: z.string().optional(),
       /** Hue (0–360) for the placeholder tile until a cover exists. */
       hue: z.number().min(0).max(360).default(220),
       /** Position in the grid, ascending. */
