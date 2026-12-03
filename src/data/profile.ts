@@ -8,6 +8,8 @@ export const profile = {
   school: 'Information Systems · Universitas Indonesia',
   description:
     'Final-year Information Systems student at Universitas Indonesia, interested in product management and data analytics.',
+  /** Linked from the nav only; not shown as a section. */
+  resumeUrl: 'https://drive.google.com/file/d/1wpqhiO3WSdlUOQYayV-_cdn86kJ4jqE8/view?usp=sharing',
 };
 
 export const contacts: Contact[] = [

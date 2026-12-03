@@ -1,6 +1,6 @@
 import type { Experience } from '../types';
-import apple from '../assets/logos/apple.svg';
-import fasilkom from '../assets/logos/fasilkom-ui.png';
+import appleAcademy from '../assets/logos/apple-developer-academy-binus.png';
+import ui from '../assets/logos/ui-makara.png';
 import fuki from '../assets/logos/fuki.png';
 import compfest from '../assets/logos/compfest.png';
 import aiesec from '../assets/logos/aiesec.svg';
@@ -8,7 +8,7 @@ import aiesec from '../assets/logos/aiesec.svg';
 export const experience: Experience[] = [
   {
     organization: 'Apple Developer Academy @BINUS',
-    logo: { src: apple },
+    logo: { src: appleAcademy, fill: true },
     role: 'Product & iOS Developer',
     period: 'Mar – Dec 2026',
     location: 'Tangerang',
@@ -20,7 +20,7 @@ export const experience: Experience[] = [
   },
   {
     organization: 'Fakultas Ilmu Komputer, Universitas Indonesia',
-    logo: { src: fasilkom },
+    logo: { src: ui },
     role: 'Teaching Assistant',
     period: 'Jun – Dec 2026',
     points: [
