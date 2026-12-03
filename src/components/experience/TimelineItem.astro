@@ -30,11 +30,11 @@ const initials = item.organization
   </div>
   <div class="body">
     <div class="head">
-      <h3 class="org">{item.organization}</h3>
+      <h3 class="role">{item.role}</h3>
       <p class="mono period">{item.period}</p>
     </div>
-    <p class="role">
-      {item.role}{item.location && <span class="loc"> · {item.location}</span>}
+    <p class="org">
+      {item.organization}{item.location && <span class="loc"> · {item.location}</span>}
     </p>
     <ul class="points">
       {item.points.map((p) => <li>{p}</li>)}
@@ -121,7 +121,7 @@ const initials = item.organization
     gap: var(--space-1) var(--space-4);
   }
 
-  .org {
+  .role {
     font-size: var(--fs-md);
     letter-spacing: -0.015em;
   }
@@ -131,7 +131,7 @@ const initials = item.organization
     white-space: nowrap;
   }
 
-  .role {
+  .org {
     margin-top: 2px;
     color: var(--text-2);
     font-size: var(--fs-sm);
