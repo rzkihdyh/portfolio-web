@@ -1,0 +1,101 @@
+---
+/**
+ * Photos inside an article. One photo runs full width; with an odd count the
+ * first one leads full width and the rest pair up. Click to enlarge.
+ */
+import { Image, getImage } from 'astro:assets';
+import type { SocialPhoto } from '../../types';
+
+interface Props {
+  photos: SocialPhoto[];
+}
+
+const { photos } = Astro.props;
+const items = await Promise.all(
+  photos.map(async (p, i) => ({
+    ...p,
+    wide: photos.length === 1 || (photos.length % 2 === 1 && i === 0),
+    ratio: Math.min(16 / 9, Math.max(4 / 3, p.src.width / p.src.height)),
+    full: (await getImage({ src: p.src, width: 1800, format: 'webp' })).src,
+  })),
+);
+---
+
+<div class="photo-grid" data-reveal>
+  {
+    items.map((p) => (
+      <figure class:list={{ wide: p.wide }} style={`--ratio:${p.ratio};--pos:${p.position ?? '50% 50%'}`}>
+        <button
+          type="button"
+          data-lightbox-src={p.full}
+          data-lightbox-alt={p.alt}
+          data-lightbox-caption={p.caption ?? ''}
+          aria-label={`Enlarge photo: ${p.alt}`}
+        >
+          <Image
+            src={p.src}
+            alt={p.alt}
+            widths={p.wide ? [800, 1200, 1800] : [480, 800, 1200]}
+            sizes={p.wide ? '(max-width: 60rem) 100vw, 60rem' : '(max-width: 40rem) 100vw, 30rem'}
+          />
+        </button>
+        {p.caption && <figcaption class="mono">{p.caption}</figcaption>}
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  figure {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: zoom-in;
+  }
+
+  .wide button {
+    aspect-ratio: var(--ratio);
+  }
+
+  button :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--pos);
+    transition: transform var(--dur-3) var(--ease);
+  }
+
+  button:hover :global(img),
+  button:focus-visible :global(img) {
+    transform: scale(1.025);
+  }
+
+  figcaption {
+    color: var(--text-3);
+  }
+
+  @media (max-width: 40rem) {
+    .photo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,31 +1,19 @@
 ---
 import SectionHeader from '../../components/ui/SectionHeader.astro';
-import FilterBar from '../../components/ui/FilterBar.astro';
-import SocialEntryItem from '../../components/social/SocialEntryItem.astro';
+import SocialTile from '../../components/social/SocialTile.astro';
 import { socialEntries, socialAlso } from '../../data/social';
-import type { FilterOption } from '../../types';
-
-const count = (kind: string) => socialEntries.filter((e) => e.kind === kind).length;
-const filters: FilterOption[] = [
-  { value: 'leadership', label: 'Leadership', count: count('leadership') },
-  { value: 'project', label: 'Projects', count: count('project') },
-];
 ---
 
-<section id="work" class="section container" aria-labelledby="work-title" data-filter-group>
+<section id="work" class="section container" aria-labelledby="work-title">
   <SectionHeader
     id="work"
     title="The work"
-    lede="Organisations I helped lead, and projects I helped build. Open any of them for the full story."
-  >
-    <div class="filter-wrap">
-      <FilterBar label="Filter by type" options={filters} total={socialEntries.length} />
-    </div>
-  </SectionHeader>
+    lede="Five initiatives from the last two years. Pick one to read the full story."
+  />
 
-  <ol class="entries" role="list">
-    {socialEntries.map((entry, i) => <SocialEntryItem entry={entry} index={i} />)}
-  </ol>
+  <ul class="grid" role="list">
+    {socialEntries.map((entry, i) => <SocialTile entry={entry} index={i} />)}
+  </ul>
 
   <aside class="also" data-reveal aria-labelledby="also-title">
     <h3 id="also-title" class="mono">Also in my work</h3>
@@ -47,17 +35,14 @@ const filters: FilterOption[] = [
 </section>
 
 <style>
-  .filter-wrap {
-    margin-top: var(--space-6);
-  }
-
-  .entries :global(.entry:first-child) {
-    border-top: 0;
-    padding-top: var(--space-5);
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-3);
   }
 
   .also {
-    margin-top: var(--space-6);
+    margin-top: var(--space-8);
     padding-top: var(--space-6);
     border-top: 1px solid var(--line);
   }
@@ -110,6 +95,10 @@ const filters: FilterOption[] = [
   }
 
   @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
     .also ul {
       grid-template-columns: 1fr;
     }

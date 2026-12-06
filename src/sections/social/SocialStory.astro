@@ -2,7 +2,6 @@
 /** Why I care, then the thread that ties the work together: show up → listen → build. */
 import { socialStory, socialStages, socialEntries } from '../../data/social';
 
-const shortTitle = (title: string) => title.split(':')[0];
 ---
 
 <section id="story" class="section container" aria-labelledby="story-title">
@@ -25,8 +24,8 @@ const shortTitle = (title: string) => title.split(':')[0];
             <ul class="jumps" role="list">
               {entries.map((e) => (
                 <li>
-                  <a class="mono" href={`#${e.id}`}>
-                    {shortTitle(e.title)} <span aria-hidden="true">↓</span>
+                  <a class="mono" href={`/social/${e.id}/`}>
+                    {e.name} <span aria-hidden="true">→</span>
                   </a>
                 </li>
               ))}

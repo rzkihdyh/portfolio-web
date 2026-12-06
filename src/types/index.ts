@@ -53,40 +53,66 @@ export interface FilterOption {
 }
 
 /* ---------------------------------------------------------------- */
-/* Social page (/social)                                             */
+/* Social site (/social and /social/<id>/)                           */
 /* ---------------------------------------------------------------- */
-
-/** Organisational & leadership work vs. projects and volunteering. */
-export type SocialKind = 'leadership' | 'project';
 
 /** Where an initiative sits in the "show up → listen → build" thread. */
 export type SocialStage = 'show-up' | 'listen' | 'build';
+
+/** Width of a tile in the /social photo grid (six columns). */
+export type SocialTileSize = 'half' | 'third' | 'twothird' | 'full';
 
 export interface SocialPhoto {
   src: ImageMetadata;
   alt: string;
   caption?: string;
+  /** CSS object-position for crops, e.g. "50% 80%". */
+  position?: string;
+}
+
+export interface SocialQuote {
+  text: string;
+  by: string;
+  /** Extra context after the name, e.g. "disability rights movement". */
+  note?: string;
+}
+
+export interface SocialSection {
+  heading: string;
+  body: string[];
+  /** Shown under the text; click to enlarge. */
+  photos?: SocialPhoto[];
 }
 
 export interface SocialEntry {
-  /** Also the anchor id on the page. */
+  /** URL slug: /social/<id>/ */
   id: string;
-  kind: SocialKind;
+  /** Short name on the grid tile. */
+  name: string;
   stage: SocialStage;
+  tile: SocialTileSize;
   title: string;
   subtitle?: string;
+  /** One line revealed on hover. */
+  hook: string;
   org: string;
   role: string;
   date: string;
-  /** One or two sentences for the collapsed card. */
+  /** Article lede. */
   summary: string;
-  /** Short titled paragraphs: context, problem, what we did. */
-  story: { heading: string; body: string }[];
+  cover: SocialPhoto;
+  facts: { label: string; value: string }[];
+  sections: SocialSection[];
   contributions: string[];
   impact: string;
   tags: string[];
-  photos?: SocialPhoto[];
+  /** A borrowed line shown after the first section. */
+  quote?: SocialQuote;
+  /** Extra photos at the end of the article. */
+  gallery?: SocialPhoto[];
   video?: { id: string; title: string; cover: ImageMetadata };
+  /** Attribution for visuals not made by me. */
+  credits?: string;
   links?: { label: string; url: string }[];
 }
 

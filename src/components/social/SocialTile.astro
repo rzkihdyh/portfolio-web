@@ -1,0 +1,170 @@
+---
+/**
+ * One initiative in the /social photo grid. The photo carries the tile;
+ * the name and a one-line hook rise in on hover (always visible on touch).
+ */
+import { Image } from 'astro:assets';
+import type { SocialEntry } from '../../types';
+
+interface Props {
+  entry: SocialEntry;
+  index: number;
+}
+
+const { entry, index } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+const sizes = {
+  half: '(max-width: 40rem) 100vw, 30rem',
+  third: '(max-width: 40rem) 100vw, 20rem',
+  twothird: '(max-width: 40rem) 100vw, 40rem',
+  full: '(max-width: 60rem) 100vw, 60rem',
+}[entry.tile];
+---
+
+<li class:list={['tile', entry.tile]} data-reveal style={`--reveal-i:${index % 3}`}>
+  <a href={`/social/${entry.id}/`} aria-label={`${entry.name}: ${entry.hook}`}>
+    <Image
+      src={entry.cover.src}
+      alt=""
+      widths={[480, 800, 1200, 1600]}
+      sizes={sizes}
+      style={`view-transition-name:social-${entry.id};object-position:${entry.cover.position ?? '50% 50%'}`}
+    />
+    <span class="shade" aria-hidden="true"></span>
+    <span class="label" aria-hidden="true">
+      <span class="mono meta">{number} · {entry.date}</span>
+      <span class="name">{entry.name}</span>
+      <span class="hook">{entry.hook}</span>
+      <span class="mono read">Read the story <span class="arrow">→</span></span>
+    </span>
+  </a>
+</li>
+
+<style>
+  .tile {
+    grid-column: span 3;
+    height: clamp(17rem, 30vw, 25rem);
+  }
+
+  .third {
+    grid-column: span 2;
+  }
+
+  .twothird {
+    grid-column: span 4;
+  }
+
+  .full {
+    grid-column: span 6;
+    height: clamp(17rem, 36vw, 28rem);
+  }
+
+  a {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: #fff;
+    isolation: isolate;
+  }
+
+  a :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease);
+  }
+
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.15) 55%, transparent);
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease);
+  }
+
+  .label {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: var(--space-1);
+    padding: clamp(1rem, 3%, 1.5rem);
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity var(--dur-2) var(--ease),
+      transform var(--dur-3) var(--ease);
+  }
+
+  .meta {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .name {
+    font-size: var(--fs-xl);
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .hook {
+    max-width: 30rem;
+    font-size: var(--fs-sm);
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .read {
+    margin-top: var(--space-2);
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  a:hover :global(img),
+  a:focus-visible :global(img) {
+    transform: scale(1.035);
+  }
+
+  a:hover .shade,
+  a:focus-visible .shade,
+  a:hover .label,
+  a:focus-visible .label {
+    opacity: 1;
+    transform: none;
+  }
+
+  a:hover .arrow,
+  a:focus-visible .arrow {
+    transform: translateX(3px);
+  }
+
+  a:focus-visible {
+    outline-offset: 3px;
+  }
+
+  /* No hover on touch screens: keep the name visible, drop the extras */
+  @media (hover: none) {
+    .shade,
+    .label {
+      opacity: 1;
+      transform: none;
+    }
+
+    .hook,
+    .read {
+      display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .tile,
+    .third,
+    .twothird,
+    .full {
+      grid-column: 1 / -1;
+      height: 18rem;
+    }
+  }
+</style>

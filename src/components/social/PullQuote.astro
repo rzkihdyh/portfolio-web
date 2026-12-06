@@ -1,0 +1,75 @@
+---
+/** A borrowed line that frames the work: large serif text, small attribution. */
+interface Props {
+  text: string;
+  by: string;
+  /** Extra context after the name, e.g. "disability rights movement". */
+  note?: string;
+  /** Larger band version for the /social landing page. */
+  band?: boolean;
+}
+
+const { text, by, note, band = false } = Astro.props;
+---
+
+<figure class:list={['quote', { band }]} data-reveal>
+  <span class="mark serif" aria-hidden="true">“</span>
+  <blockquote>
+    <p class="serif">{text}</p>
+  </blockquote>
+  <figcaption class="mono">
+    {by}{note && <span class="note"> · {note}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .quote {
+    position: relative;
+    max-width: 44rem;
+    margin: 0;
+    padding-left: var(--space-6);
+  }
+
+  .mark {
+    position: absolute;
+    top: -0.15em;
+    left: 0;
+    font-size: 3.25rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  blockquote {
+    margin: 0;
+  }
+
+  blockquote p {
+    font-size: var(--fs-xl);
+    font-style: italic;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  figcaption {
+    margin-top: var(--space-3);
+    color: var(--text-2);
+  }
+
+  .note {
+    color: var(--text-3);
+  }
+
+  .band {
+    max-width: 50rem;
+    padding-left: var(--space-7);
+  }
+
+  .band .mark {
+    font-size: 5rem;
+  }
+
+  .band blockquote p {
+    font-size: var(--fs-2xl);
+    line-height: 1.12;
+  }
+</style>

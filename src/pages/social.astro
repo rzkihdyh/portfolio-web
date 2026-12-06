@@ -9,27 +9,26 @@ import SocialHero from '../sections/social/SocialHero.astro';
 import SocialStory from '../sections/social/SocialStory.astro';
 import SocialWork from '../sections/social/SocialWork.astro';
 import SocialBeliefs from '../sections/social/SocialBeliefs.astro';
-import Lightbox from '../components/social/Lightbox.astro';
-import { socialIntro } from '../data/social';
+import PullQuote from '../components/social/PullQuote.astro';
+import { socialIntro, socialNav, socialQuote } from '../data/social';
 ---
 
 <BaseLayout
   title="Social Impact"
   description={socialIntro.lead}
-  nav={{
-    brandSuffix: 'social',
-    brandHref: '#top',
-    links: [
-      { label: 'Story', href: '#story', id: 'story' },
-      { label: 'Work', href: '#work', id: 'work' },
-      { label: 'Beliefs', href: '#beliefs', id: 'beliefs' },
-    ],
-    cta: { label: 'Main portfolio', href: '/', arrow: '↖' },
-  }}
+  nav={socialNav(true)}
 >
   <SocialHero />
   <SocialStory />
+  <div class="section container quote-band">
+    <PullQuote {...socialQuote} band />
+  </div>
   <SocialWork />
   <SocialBeliefs />
-  <Lightbox />
 </BaseLayout>
+
+<style>
+  .quote-band {
+    padding-block: var(--space-8);
+  }
+</style>
