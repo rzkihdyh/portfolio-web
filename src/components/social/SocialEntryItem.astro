@@ -1,0 +1,382 @@
+---
+/**
+ * One initiative on /social: a compact card that opens into the full story
+ * (context, contribution, impact). Photos open in the page's lightbox.
+ */
+import { Image, getImage } from 'astro:assets';
+import YouTubeEmbed from '../projects/YouTubeEmbed.astro';
+import type { SocialEntry } from '../../types';
+
+interface Props {
+  entry: SocialEntry;
+  index: number;
+}
+
+const { entry, index } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+const kindLabel = entry.kind === 'leadership' ? 'Leadership' : 'Project';
+const moreLabel = entry.video ? 'Read the story & watch the video' : 'Read the full story';
+
+// Larger versions for the lightbox, generated at build time.
+const photos = await Promise.all(
+  (entry.photos ?? []).map(async (p) => ({
+    ...p,
+    full: (await getImage({ src: p.src, width: 1600, format: 'webp' })).src,
+  })),
+);
+---
+
+<li class="entry" id={entry.id} data-filter-values={entry.kind} data-reveal style={`--reveal-i:${index % 2}`}>
+  <div class="meta">
+    <span class="mono num">{number}</span>
+    <span class="mono date">{entry.date}</span>
+  </div>
+
+  <div class="body">
+    <p class="mono kind">{kindLabel} · {entry.org}</p>
+    <h3 class="title">{entry.title}</h3>
+    {entry.subtitle && <p class="subtitle serif">{entry.subtitle}</p>}
+    <p class="role">{entry.role}</p>
+    <p class="summary">{entry.summary}</p>
+
+    <ul class="tags" role="list">
+      {entry.tags.map((t) => <li class="mono">{t}</li>)}
+    </ul>
+
+    {
+      photos.length > 0 && (
+        <ul class="photos" role="list">
+          {photos.map((p) => (
+            <li>
+              <button
+                type="button"
+                class="photo"
+                data-lightbox-src={p.full}
+                data-lightbox-alt={p.alt}
+                data-lightbox-caption={p.caption ?? ''}
+                aria-label={`Enlarge photo: ${p.alt}`}
+              >
+                <Image src={p.src} alt="" widths={[360, 720]} sizes="(max-width: 40rem) 60vw, 13rem" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <details class="more">
+      <summary>
+        <span class="mono">{moreLabel}</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="more-inner">
+        {entry.video && <YouTubeEmbed id={entry.video.id} title={entry.video.title} cover={entry.video.cover} />}
+
+        {
+          entry.story.map((s) => (
+            <section class="part">
+              <h4 class="mono">{s.heading}</h4>
+              <p>{s.body}</p>
+            </section>
+          ))
+        }
+
+        <section class="part">
+          <h4 class="mono">My contribution</h4>
+          <ul class="contrib">
+            {entry.contributions.map((c) => <li>{c}</li>)}
+          </ul>
+        </section>
+
+        <blockquote class="impact">
+          <p class="mono label">Why it matters</p>
+          <p>{entry.impact}</p>
+        </blockquote>
+
+        {
+          entry.links && (
+            <ul class="links" role="list">
+              {entry.links.map((l) => {
+                const external = /^https?:/.test(l.url);
+                return (
+                  <li>
+                    <a
+                      class="link"
+                      href={l.url}
+                      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {l.label}
+                      <span class="arrow" aria-hidden="true">
+                        {external ? '↗' : '→'}
+                      </span>
+                      {external && <span class="visually-hidden"> (opens in a new tab)</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        }
+      </div>
+    </details>
+  </div>
+</li>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--nav-h) + var(--space-4));
+  }
+
+  .entry[hidden] {
+    display: none;
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: 0.2rem;
+  }
+
+  .num {
+    color: var(--accent);
+  }
+
+  .date {
+    color: var(--text-3);
+  }
+
+  .body {
+    max-width: 40rem;
+  }
+
+  .kind {
+    color: var(--text-3);
+    margin-bottom: var(--space-2);
+  }
+
+  .title {
+    font-size: var(--fs-xl);
+  }
+
+  .subtitle {
+    margin-top: var(--space-1);
+    font-size: var(--fs-md);
+    font-style: italic;
+    color: var(--text-2);
+  }
+
+  .role {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  .summary {
+    margin-top: var(--space-4);
+    color: var(--text-2);
+    font-size: 1.0625rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .tags li {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-2);
+  }
+
+  /* Photo strip: scrolls sideways when it doesn't fit */
+  .photos {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .photos::-webkit-scrollbar {
+    display: none;
+  }
+
+  .photos li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .photo {
+    display: block;
+    width: 13rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: zoom-in;
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      transform var(--dur-3) var(--ease),
+      filter var(--dur-2);
+    filter: saturate(0.9);
+  }
+
+  .photo:hover :global(img),
+  .photo:focus-visible :global(img) {
+    transform: scale(1.04);
+    filter: none;
+  }
+
+  /* Expandable story */
+  .more {
+    margin-top: var(--space-5);
+    interpolate-size: allow-keywords;
+  }
+
+  .more::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size var(--dur-3) var(--ease),
+      content-visibility var(--dur-3) allow-discrete;
+  }
+
+  .more[open]::details-content {
+    block-size: auto;
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    list-style: none;
+    cursor: pointer;
+    color: var(--text);
+    padding-block: var(--space-2);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary .mono {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--dur-2) var(--ease);
+    padding-bottom: 1px;
+  }
+
+  summary:hover .mono {
+    background-size: 100% 1px;
+  }
+
+  .plus {
+    position: relative;
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+
+  .plus::before,
+  .plus::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .plus::after {
+    transform: rotate(90deg);
+  }
+
+  .more[open] .plus::after {
+    transform: rotate(0deg);
+  }
+
+  .more-inner {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: var(--space-4);
+    color: var(--text-2);
+    line-height: 1.7;
+  }
+
+  .part h4 {
+    color: var(--text-3);
+    font-weight: 400;
+    margin-bottom: var(--space-2);
+  }
+
+  .contrib {
+    padding-left: 1.1em;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .contrib li::marker {
+    color: var(--text-3);
+  }
+
+  .impact {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border-left: 2px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text);
+  }
+
+  .impact .label {
+    color: var(--accent);
+    margin-bottom: var(--space-1);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    font-size: var(--fs-sm);
+    color: var(--text);
+  }
+
+  .links .arrow {
+    color: var(--text-3);
+    margin-left: 0.2em;
+  }
+
+  @media (max-width: 40rem) {
+    .entry {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+      padding-block: var(--space-6);
+    }
+
+    .meta {
+      flex-direction: row;
+      gap: var(--space-3);
+    }
+
+    .photo {
+      width: 60vw;
+    }
+  }
+</style>

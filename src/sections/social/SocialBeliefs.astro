@@ -1,0 +1,158 @@
+---
+import { socialBeliefs, socialClosing, socialEntries } from '../../data/social';
+import { contacts } from '../../data/profile';
+
+const email = contacts.find((c) => c.kind === 'email');
+---
+
+<section id="beliefs" class="section container" aria-labelledby="beliefs-title">
+  <h2 id="beliefs-title" class="mono label" data-reveal>What I believe</h2>
+  <blockquote class="quote serif" data-reveal style="--reveal-i:1">
+    <p>{socialBeliefs.quote}</p>
+  </blockquote>
+
+  <ol class="principles" role="list">
+    {
+      socialBeliefs.principles.map((p, i) => (
+        <li data-reveal style={`--reveal-i:${i}`}>
+          <p class="mono num">{String(i + 1).padStart(2, '0')}</p>
+          <h3>{p.title}</h3>
+          <p class="text">{p.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<section class="section container closing" aria-labelledby="closing-title">
+  <h2 id="closing-title" class="line" data-reveal>{socialClosing.line}</h2>
+  <p class="closing-text" data-reveal style="--reveal-i:1">{socialClosing.text}</p>
+  <div class="actions" data-reveal style="--reveal-i:2">
+    {
+      email && (
+        <a class="pill primary" href={email.url}>
+          Get in touch
+        </a>
+      )
+    }
+    <a class="pill" href="/">
+      See the rest of my work <span class="arrow" aria-hidden="true">↖</span>
+    </a>
+  </div>
+  <p class="mono count" data-reveal style="--reveal-i:3">
+    {socialEntries.length} initiatives · Nov 2024 – now
+  </p>
+</section>
+
+<style>
+  .label {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  .quote {
+    margin: var(--space-5) 0 0;
+    max-width: 22em;
+    font-size: var(--fs-2xl);
+    line-height: 1.15;
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-7);
+  }
+
+  .principles li {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .num {
+    color: var(--accent);
+  }
+
+  .principles h3 {
+    margin-top: var(--space-2);
+    font-size: var(--fs-md);
+  }
+
+  .text {
+    margin-top: var(--space-2);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .closing {
+    padding-bottom: var(--space-9);
+  }
+
+  .line {
+    max-width: 18ch;
+    font-size: var(--fs-2xl);
+  }
+
+  .closing-text {
+    margin-top: var(--space-4);
+    max-width: 38rem;
+    color: var(--text-2);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: var(--space-2) var(--space-4);
+    border-radius: 999px;
+    font-size: var(--fs-sm);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition:
+      background-color var(--dur-1),
+      color var(--dur-1);
+  }
+
+  .pill:hover {
+    background: var(--surface);
+  }
+
+  .pill.primary {
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: none;
+  }
+
+  .pill.primary:hover {
+    background: var(--accent);
+  }
+
+  .pill .arrow {
+    font-size: 0.85em;
+    color: var(--text-3);
+  }
+
+  .pill:hover .arrow {
+    transform: translate(-1px, -1px);
+  }
+
+  .count {
+    margin-top: var(--space-6);
+    color: var(--text-3);
+  }
+
+  @media (max-width: 48rem) {
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

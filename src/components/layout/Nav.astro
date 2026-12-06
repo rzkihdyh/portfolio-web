@@ -2,26 +2,38 @@
 import ThemeToggle from './ThemeToggle.astro';
 import BrandMark from './BrandMark.astro';
 import { profile } from '../../data/profile';
+import type { NavLink, NavOptions } from '../../types';
 
-interface Props {
+interface Props extends NavOptions {
   home?: boolean;
 }
 
-const { home = false } = Astro.props;
+const { home = false, links: customLinks, brandSuffix, brandHref, cta: customCta } = Astro.props;
 const prefix = home ? '' : '/';
-const links = [
+const sections = [
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
   { id: 'awards', label: 'Awards' },
   { id: 'blog', label: 'Blog' },
 ];
+const links: NavLink[] = customLinks ?? [
+  ...sections.map((s) => ({ ...s, href: `${prefix}#${s.id}` })),
+  // A standalone page rather than a home section, so it has no active dot.
+  { label: 'Social', href: '/social' },
+];
+const cta = customCta ?? { label: 'Resume', href: profile.resumeUrl, external: true, arrow: '↗' };
 ---
 
 <header class="nav" data-nav>
   <div class="container nav-inner">
-    <a class="brand" href={home ? '#top' : '/'} aria-label={`${profile.name}, home`}>
+    <a
+      class="brand"
+      href={brandHref ?? (home ? '#top' : '/')}
+      aria-label={brandSuffix ? `${profile.name}, ${brandSuffix}` : `${profile.name}, home`}
+    >
       <BrandMark />
       <span class="brand-name">{profile.name}</span>
+      {brandSuffix && <span class="brand-suffix serif" aria-hidden="true">/ {brandSuffix}</span>}
     </a>
 
     <nav aria-label="Sections">
@@ -29,16 +41,20 @@ const links = [
         {
           links.map((l) => (
             <li>
-              <a href={`${prefix}#${l.id}`} data-nav-link={l.id}>
+              <a href={l.href} data-nav-link={l.id}>
                 {l.label}
               </a>
             </li>
           ))
         }
         <li class="resume-item">
-          <a class="resume" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
-            Resume<span aria-hidden="true" class="arrow">↗</span>
-            <span class="visually-hidden"> (opens in a new tab)</span>
+          <a
+            class="resume"
+            href={cta.href}
+            {...(cta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {cta.label}{cta.arrow && <span aria-hidden="true" class="arrow">{cta.arrow}</span>}
+            {cta.external && <span class="visually-hidden"> (opens in a new tab)</span>}
           </a>
         </li>
       </ul>
@@ -88,6 +104,13 @@ const links = [
     font-size: var(--fs-sm);
     letter-spacing: -0.01em;
     margin-right: auto;
+  }
+
+  .brand-suffix {
+    font-size: var(--fs-md);
+    font-style: italic;
+    color: var(--accent);
+    margin-left: -0.1em;
   }
 
   .links {

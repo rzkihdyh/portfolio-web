@@ -1,0 +1,117 @@
+---
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import FilterBar from '../../components/ui/FilterBar.astro';
+import SocialEntryItem from '../../components/social/SocialEntryItem.astro';
+import { socialEntries, socialAlso } from '../../data/social';
+import type { FilterOption } from '../../types';
+
+const count = (kind: string) => socialEntries.filter((e) => e.kind === kind).length;
+const filters: FilterOption[] = [
+  { value: 'leadership', label: 'Leadership', count: count('leadership') },
+  { value: 'project', label: 'Projects', count: count('project') },
+];
+---
+
+<section id="work" class="section container" aria-labelledby="work-title" data-filter-group>
+  <SectionHeader
+    id="work"
+    title="The work"
+    lede="Organisations I helped lead, and projects I helped build. Open any of them for the full story."
+  >
+    <div class="filter-wrap">
+      <FilterBar label="Filter by type" options={filters} total={socialEntries.length} />
+    </div>
+  </SectionHeader>
+
+  <ol class="entries" role="list">
+    {socialEntries.map((entry, i) => <SocialEntryItem entry={entry} index={i} />)}
+  </ol>
+
+  <aside class="also" data-reveal aria-labelledby="also-title">
+    <h3 id="also-title" class="mono">Also in my work</h3>
+    <ul role="list">
+      {
+        socialAlso.map((item) => (
+          <li>
+            <a href={item.href}>
+              <span class="also-title">
+                {item.title} <span class="arrow" aria-hidden="true">→</span>
+              </span>
+              <span class="also-text">{item.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </aside>
+</section>
+
+<style>
+  .filter-wrap {
+    margin-top: var(--space-6);
+  }
+
+  .entries :global(.entry:first-child) {
+    border-top: 0;
+    padding-top: var(--space-5);
+  }
+
+  .also {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .also h3 {
+    color: var(--text-3);
+    font-weight: 400;
+    margin-bottom: var(--space-4);
+  }
+
+  .also ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .also a {
+    display: grid;
+    gap: var(--space-1);
+    height: 100%;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition:
+      border-color var(--dur-1),
+      background-color var(--dur-1);
+  }
+
+  .also a:hover {
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+
+  .also-title {
+    font-weight: 560;
+  }
+
+  .also-title .arrow {
+    color: var(--text-3);
+  }
+
+  .also a:hover .arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .also-text {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: 40rem) {
+    .also ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
