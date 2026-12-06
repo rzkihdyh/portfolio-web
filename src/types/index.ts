@@ -56,9 +56,6 @@ export interface FilterOption {
 /* Social site (/social and /social/<id>/)                           */
 /* ---------------------------------------------------------------- */
 
-/** Where an initiative sits in the "show up → listen → build" thread. */
-export type SocialStage = 'show-up' | 'listen' | 'build';
-
 /** Width of a tile in the /social photo grid (six columns). */
 export type SocialTileSize = 'half' | 'third' | 'twothird' | 'full';
 
@@ -68,6 +65,17 @@ export interface SocialPhoto {
   caption?: string;
   /** CSS object-position for crops, e.g. "50% 80%". */
   position?: string;
+}
+
+/** One step in the "My journey" timeline on /social. */
+export interface SocialJourneyStep {
+  period: string;
+  role: string;
+  org: string;
+  /** Supports `==highlight==`. */
+  text: string;
+  /** Ids of entries in socialEntries to link to. */
+  stories: string[];
 }
 
 export interface SocialQuote {
@@ -89,7 +97,6 @@ export interface SocialEntry {
   id: string;
   /** Short name on the grid tile. */
   name: string;
-  stage: SocialStage;
   tile: SocialTileSize;
   title: string;
   subtitle?: string;

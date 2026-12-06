@@ -2,7 +2,7 @@
  * Content for the standalone social impact site: /social and /social/<id>/.
  * Each entry becomes one tile in the photo grid and one full article page.
  */
-import type { NavOptions, SocialEntry, SocialPhoto, SocialQuote, SocialStage } from '../types';
+import type { NavOptions, SocialEntry, SocialJourneyStep, SocialPhoto, SocialQuote } from '../types';
 
 import ikCover from '../assets/social/interkom/cover.jpg';
 import ikOpening from '../assets/social/interkom/opening.jpg';
@@ -60,17 +60,16 @@ export function socialNav(onIndex: boolean): NavOptions {
 }
 
 export const socialIntro = {
-  eyebrow: 'Social impact · 2024 – now',
   /** `*word*` renders in the italic serif. */
   headline: 'Room for *everyone* to take part.',
-  lead: 'I’m Rizki, an Information Systems student at Universitas Indonesia. Learning, playing, being understood, using technology: things many of us take for granted don’t reach everyone on the same terms. This is how I’ve tried to narrow that gap, first by showing up, then by listening, and now by building.',
+  lead: 'I’m Rizki, an Information Systems student at Universitas Indonesia. Learning, playing, being understood, using technology: things many of us take for granted don’t reach everyone on the same terms. This is how I’ve tried to ==narrow that gap==, first by showing up, then by listening, and now by building.',
 };
 
 export const socialStory = {
   title: 'Where it started',
   paragraphs: [
-    'I’ve noticed it since I was small. Something that feels effortless to one person can be out of reach for another, usually for reasons that have nothing to do with them. The difference is often just access.',
-    'Spending a morning with the residents of Wisma Tuna Ganda in 2024 made that real for me. Caring, I learned, isn’t feeling sorry for someone. It’s being there, getting to know people, understanding what they actually need, and making room for them to grow and take part. The rest of this site grew out of that.',
+    'I’ve noticed it since I was small. Something that feels effortless to one person can be out of reach for another, usually for reasons that have nothing to do with them. The difference is often just ==access==.',
+    'Spending a morning with the residents of Wisma Tuna Ganda in 2024 made that real for me. Caring, I learned, ==isn’t feeling sorry for someone==. It’s being there, getting to know people, understanding what they actually need, and making room for them to grow and take part. The rest of this site grew out of that.',
   ],
 };
 
@@ -81,26 +80,32 @@ export const socialQuote: SocialQuote = {
   note: 'attributed',
 };
 
-export const socialStages: { id: SocialStage; index: string; title: string; text: string }[] = [
+/** "My journey": how the work grew, step by step. Text supports `==highlight==`. */
+export const socialJourney: SocialJourneyStep[] = [
   {
-    id: 'show-up',
-    index: '01',
-    title: 'Show up',
-    text: 'Give time before anything else. Workshops and visits put me in rooms with people a computer science student rarely meets.',
+    period: '2024',
+    role: 'Staff, Community Service',
+    org: 'BEM Fasilkom UI · Pengabdian Masyarakat',
+    text: 'My first year of community work. I learned that serving a community starts with practical things: planning carefully, coordinating people, and showing up. By November I was ==leading InterKom==, two workshops that brought digital skills to children and to the faculty’s canteen managers.',
+    stories: ['interkom'],
   },
   {
-    id: 'listen',
-    index: '02',
-    title: 'Listen',
-    text: 'Let the community name the problem. Parents, a clinician and children told us where practice at home breaks down.',
+    period: '2024',
+    role: 'Staff, Social & Community',
+    org: 'SALAM UI · Sosial Masyarakat',
+    text: 'Alongside BEM, SALAM UI took me beyond the faculty, to communities I had never met. As Vice Project Officer of Journey Inspire, I helped bring 50+ students to Wisma Tuna Ganda, and came back with ==a different idea of what caring means==.',
+    stories: ['journey-inspire'],
   },
   {
-    id: 'build',
-    index: '03',
-    title: 'Build',
-    text: 'Turn what I hear into tools people want to use: a game that makes privacy personal, an app that makes practice feel like play.',
+    period: 'Mar – Dec 2026',
+    role: 'Product & iOS Developer',
+    org: 'Apple Developer Academy @BINUS',
+    text: 'At the Academy I moved ==from volunteering to building==. Lookie, an inclusive drawing game for children with cerebral palsy, started with parents, a clinician and children, and kept me close to the CP community, including as a volunteer at World Cerebral Palsy Day. In the same year, CTRL-U brought that instinct to data privacy for young people.',
+    stories: ['lookie', 'wcp-day', 'ctrl-u'],
   },
 ];
+
+export const socialJourneyCoda = 'Show up, listen, then build.';
 
 const photo = (src: SocialPhoto['src'], alt: string, caption?: string, position?: string): SocialPhoto => ({
   src,
@@ -113,7 +118,6 @@ export const socialEntries: SocialEntry[] = [
   {
     id: 'interkom',
     name: 'InterKom',
-    stage: 'show-up',
     tile: 'half',
     title: 'InterKom: Opening Fasilkom’s Doors',
     hook: 'Two workshops that took digital skills out of the lecture hall.',
@@ -174,7 +178,7 @@ export const socialEntries: SocialEntry[] = [
       'Built in games and small rewards so participants stayed engaged from start to finish.',
     ],
     impact:
-      'Digital literacy grows fastest face to face, at the learner’s pace. InterKom made the faculty’s everyday skills useful to people outside its lecture halls, and made students and the people who keep the faculty running a little more familiar to each other.',
+      '==Digital literacy grows fastest face to face==, at the learner’s pace. InterKom made the faculty’s everyday skills useful to people outside its lecture halls, and made students and the people who keep the faculty running a little more familiar to each other.',
     tags: ['Community empowerment', 'Digital literacy'],
     quote: {
       text: 'Every person a teacher, every home a school.',
@@ -182,12 +186,10 @@ export const socialEntries: SocialEntry[] = [
       note: 'Setiap orang menjadi guru, setiap rumah menjadi sekolah',
     },
     gallery: [photo(ikOpening, 'Two committee members opening the session in front of the title slide'), photo(ikGroup, 'Children and the committee in a group photo after the session')],
-    links: [{ label: 'Documentation', url: 'https://drive.google.com/drive/folders/1-1pQGKxZa2suwPWYYmA7Mg1B6ohoOEn8' }],
   },
   {
     id: 'journey-inspire',
     name: 'Journey Inspire',
-    stage: 'show-up',
     tile: 'half',
     title: 'Journey Inspire: A Morning at Wisma Tuna Ganda',
     subtitle: 'Akrab Mengenal Sahabat Tuna Ganda',
@@ -248,19 +250,17 @@ export const socialEntries: SocialEntry[] = [
       'Watched over volunteer–resident interaction to keep it respectful and comfortable for residents.',
     ],
     impact:
-      'For 50+ students, people with multiple disabilities stopped being an abstract category. For me, the morning changed what caring means: less about feeling sorry for someone, more about being present and making room for them to take part.',
+      'For 50+ students, people with multiple disabilities ==stopped being an abstract category==. For me, the morning changed what caring means: less about feeling sorry for someone, more about being present and making room for them to take part.',
     tags: ['Social awareness', 'Empathy', 'Disability inclusion'],
     quote: { text: 'Alone we can do so little; together we can do so much.', by: 'Helen Keller' },
     gallery: [photo(joinSelfie, 'A group selfie of volunteers and residents')],
     links: [
       { label: 'Instagram', url: 'https://www.instagram.com/journey_inspire_' },
-      { label: 'Documentation', url: 'https://drive.google.com/drive/folders/1BMCSar77Z2x-t_zk3L9YZJtRyXXZG3XE' },
     ],
   },
   {
     id: 'ctrl-u',
     name: 'CTRL-U',
-    stage: 'build',
     tile: 'third',
     title: 'CTRL-U: Learning Data Privacy by Playing',
     hook: 'A game that shows young people what their online habits give away.',
@@ -317,7 +317,7 @@ export const socialEntries: SocialEntry[] = [
       'Turned research findings into decisions a mixed design and technical team could build on.',
     ],
     impact:
-      'CTRL-U treats privacy as a literacy, not a rulebook. Instead of warning young people, it shows them their own habits and gives them a next step, in a format they already enjoy.',
+      'CTRL-U treats privacy as ==a literacy, not a rulebook==. Instead of warning young people, it shows them their own habits and gives them a next step, in a format they already enjoy.',
     tags: ['Digital literacy', 'Data privacy', 'Gamification'],
     credits: 'Game visuals by the CTRL-U team, first published in Alisha Listya’s case study.',
     links: [
@@ -329,7 +329,6 @@ export const socialEntries: SocialEntry[] = [
   {
     id: 'lookie',
     name: 'Lookie',
-    stage: 'build',
     tile: 'twothird',
     title: 'Lookie: Movement Practice That Feels Like Play',
     hook: 'Practice for children with CP that feels like drawing, not homework.',
@@ -392,7 +391,7 @@ export const socialEntries: SocialEntry[] = [
       'Presented Lookie at the Indonesia Graduate Showcase 2026.',
     ],
     impact:
-      'Lookie treats children with CP as players and makers first: the drawing is theirs, and the practice happens along the way. The goal is home practice a child looks forward to, and progress a parent can actually see.',
+      'Lookie treats children with CP as ==players and makers first==: the drawing is theirs, and the practice happens along the way. The goal is home practice a child looks forward to, and progress a parent can actually see.',
     tags: ['Inclusive technology', 'Accessibility', 'Child-centred design'],
     quote: { text: 'Nothing about us without us.', by: 'Disability rights movement' },
     links: [
@@ -403,7 +402,6 @@ export const socialEntries: SocialEntry[] = [
   {
     id: 'wcp-day',
     name: 'World CP Day',
-    stage: 'listen',
     tile: 'full',
     title: 'World Cerebral Palsy Day 2026',
     subtitle: '#UniqueAndUnited',
@@ -449,7 +447,7 @@ export const socialEntries: SocialEntry[] = [
       'Ran Lookie play-testing with children and families at the event.',
     ],
     impact:
-      'Volunteering kept our work grounded in the community it serves, and let me see the CP community the way it sees itself: unique, and united.',
+      'Volunteering kept our work grounded in the community it serves, and let me see the CP community the way it sees itself: ==unique, and united==.',
     tags: ['Volunteering', 'Disability inclusion', 'Community'],
   },
 ];
@@ -470,23 +468,10 @@ export const socialAlso = [
 
 export const socialBeliefs = {
   quote: 'Caring isn’t feeling sorry for someone. It’s showing up, getting to know them, and making room for them to take part.',
-  principles: [
-    {
-      title: 'Start by being there',
-      text: 'You can’t design for a community you’ve never spent a morning with. Time comes before tools.',
-    },
-    {
-      title: 'Build on what people can do',
-      text: 'Lookie starts from a child’s own drawing, CTRL-U from a player’s own habits. Dignity is a design decision.',
-    },
-    {
-      title: 'Small and sincere counts',
-      text: 'Contribution doesn’t have to start big. A single workshop matters when it answers a real need.',
-    },
-  ],
 };
 
 export const socialClosing = {
+  instagram: { handle: '@rizkilaeli_', url: 'https://www.instagram.com/rizkilaeli_/' },
   line: 'I’m early in this work, and I intend to stay in it.',
-  text: 'What I’ve learned so far is that technology helps most when it’s built close to the people who will use it. I want to keep working that way: staying near communities, listening before building, and using what I know about product and data to widen who gets to learn, play and take part.',
+  text: 'What I’ve learned so far is that technology helps most when it’s built close to the people who will use it. I want to keep working that way: staying near communities, ==listening before building==, and using what I know about product and data to widen who gets to learn, play and take part.',
 };

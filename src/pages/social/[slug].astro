@@ -7,6 +7,8 @@ import PhotoGrid from '../../components/social/PhotoGrid.astro';
 import PullQuote from '../../components/social/PullQuote.astro';
 import Lightbox from '../../components/social/Lightbox.astro';
 import { socialEntries, socialNav } from '../../data/social';
+import { richText } from '../../lib/rich-text';
+import '../../styles/highlight.css';
 import type { SocialEntry } from '../../types';
 
 export function getStaticPaths() {
@@ -31,7 +33,7 @@ const { entry, next } = Astro.props;
       <p class="mono eyebrow" data-reveal>{entry.date} · {entry.org}</p>
       <h1 data-reveal style="--reveal-i:1">{entry.title}</h1>
       {entry.subtitle && <p class="subtitle serif" data-reveal style="--reveal-i:1">{entry.subtitle}</p>}
-      <p class="lede" data-reveal style="--reveal-i:2">{entry.summary}</p>
+      <p class="lede" data-reveal style="--reveal-i:2" set:html={richText(entry.summary)} />
     </header>
 
     <div class="container">
@@ -72,7 +74,7 @@ const { entry, next } = Astro.props;
               <section class="part">
                 <div class="text" data-reveal>
                   <h2>{s.heading}</h2>
-                  {s.body.map((p) => <p>{p}</p>)}
+                  {s.body.map((p) => <p set:html={richText(p)} />)}
                 </div>
                 {s.photos && <PhotoGrid photos={s.photos} />}
               </section>
@@ -92,7 +94,7 @@ const { entry, next } = Astro.props;
 
         <blockquote class="impact" data-reveal>
           <p class="mono label">Why it matters</p>
-          <p class="impact-text serif">{entry.impact}</p>
+          <p class="impact-text serif" set:html={richText(entry.impact)} />
         </blockquote>
 
         {entry.gallery && <PhotoGrid photos={entry.gallery} />}

@@ -1,16 +1,13 @@
 ---
 import { socialIntro } from '../../data/social';
-
-// `*word*` in the headline becomes the italic serif accent.
-const headline = socialIntro.headline.replace(/\*(.+?)\*/g, '<em class="serif">$1</em>');
+import { richText } from '../../lib/rich-text';
 ---
 
 <section class="hero container" aria-labelledby="social-title">
-  <p class="mono eyebrow" data-reveal>{socialIntro.eyebrow}</p>
-  <h1 id="social-title" class="headline" data-reveal style="--reveal-i:1" set:html={headline} />
-  <p class="lead" data-reveal style="--reveal-i:2">{socialIntro.lead}</p>
+  <h1 id="social-title" class="headline" data-reveal style="--reveal-i:1" set:html={richText(socialIntro.headline)} />
+  <p class="lead" data-reveal style="--reveal-i:2" set:html={richText(socialIntro.lead)} />
   <a class="mono jump" href="#work" data-reveal style="--reveal-i:3">
-    See the work <span class="arrow-down" aria-hidden="true">↓</span>
+    See my work <span class="arrow-down" aria-hidden="true">↓</span>
   </a>
 </section>
 
@@ -18,11 +15,6 @@ const headline = socialIntro.headline.replace(/\*(.+?)\*/g, '<em class="serif">$
   .hero {
     padding-top: clamp(4rem, 10vw, 8rem);
     padding-bottom: var(--space-8);
-  }
-
-  .eyebrow {
-    color: var(--text-3);
-    margin-bottom: var(--space-5);
   }
 
   .headline {

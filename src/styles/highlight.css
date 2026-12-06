@@ -1,0 +1,27 @@
+/* ------------------------------------------------------------------ */
+/* Highlighted phrases (social pages): a block of colour sweeps in     */
+/* once the text is on screen, and the words turn white.               */
+/* ------------------------------------------------------------------ */
+mark.hl {
+  --hl: #1f6b59;
+  color: #fff;
+  background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 0 / 100% 100%;
+  padding: 0.04em 0.22em;
+  margin-inline: -0.04em;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.js [data-reveal] mark.hl {
+  color: inherit;
+  background-size: 0% 100%;
+  transition:
+    background-size 700ms var(--ease) 350ms,
+    color 260ms var(--ease) 520ms;
+}
+
+.js [data-reveal].is-in mark.hl {
+  color: #fff;
+  background-size: 100% 100%;
+}

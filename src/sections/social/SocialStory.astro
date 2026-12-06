@@ -1,44 +1,51 @@
 ---
-/** Why I care, then the thread that ties the work together: show up → listen → build. */
-import { socialStory, socialStages, socialEntries } from '../../data/social';
+/** Why I care, then how the work grew: a short timeline of my social involvement. */
+import { socialStory, socialJourney, socialJourneyCoda, socialEntries } from '../../data/social';
+import { richText } from '../../lib/rich-text';
 
+const entryById = new Map(socialEntries.map((e) => [e.id, e]));
 ---
 
 <section id="story" class="section container" aria-labelledby="story-title">
   <div class="intro">
     <h2 id="story-title" data-reveal>{socialStory.title}</h2>
     <div class="text" data-reveal style="--reveal-i:1">
-      {socialStory.paragraphs.map((p) => <p>{p}</p>)}
+      {socialStory.paragraphs.map((p) => <p set:html={richText(p)} />)}
     </div>
   </div>
 
-  <ol class="thread" role="list" aria-label="How the work connects">
-    {
-      socialStages.map((stage, i) => {
-        const entries = socialEntries.filter((e) => e.stage === stage.id);
-        return (
-          <li class="step" data-reveal style={`--reveal-i:${i}`}>
-            <p class="mono index">{stage.index}</p>
-            <h3>{stage.title}</h3>
-            <p class="step-text">{stage.text}</p>
-            <ul class="jumps" role="list">
-              {entries.map((e) => (
-                <li>
-                  <a class="mono" href={`/social/${e.id}/`}>
-                    {e.name} <span aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+  <div class="journey" aria-labelledby="journey-title">
+    <h3 id="journey-title" class="mono label" data-reveal>My journey</h3>
+    <ol class="steps" role="list">
+      {
+        socialJourney.map((step) => (
+          <li class="step" data-reveal>
+            <p class="mono when">{step.period}</p>
+            <div class="what">
+              <h4>{step.role}</h4>
+              <p class="org">{step.org}</p>
+              <p class="desc" set:html={richText(step.text)} />
+              <ul class="jumps" role="list">
+                {step.stories.map((id) => (
+                  <li>
+                    <a class="mono" href={`/social/${id}/`}>
+                      {entryById.get(id)?.name ?? id} <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
-        );
-      })
-    }
-  </ol>
+        ))
+      }
+    </ol>
+    <p class="mono coda" data-reveal>{socialJourneyCoda}</p>
+  </div>
 </section>
 
 <style>
-  .intro {
+  .intro,
+  .step {
     display: grid;
     grid-template-columns: 14rem minmax(0, 1fr);
     gap: var(--space-6);
@@ -61,72 +68,73 @@ import { socialStory, socialStages, socialEntries } from '../../data/social';
     color: var(--text);
   }
 
-  /* Three steps joined by a hairline that the accent dot travels along */
-  .thread {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
+  .journey {
     margin-top: var(--space-8);
-    padding-top: var(--space-5);
   }
 
-  .thread::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--line);
+  .label {
+    color: var(--text-3);
+    font-weight: 400;
+    margin-bottom: var(--space-5);
   }
 
-  .step {
+  .when {
+    padding-top: 0.3rem;
+    color: var(--text-3);
+  }
+
+  /* A hairline runs down the steps; each dot fills in as its step arrives */
+  .what {
     position: relative;
+    max-width: 38rem;
+    padding: 0 0 var(--space-7) var(--space-6);
+    border-left: 1px solid var(--line);
   }
 
-  .step::before {
+  .step:last-child .what {
+    padding-bottom: var(--space-2);
+  }
+
+  .what::before {
     content: '';
     position: absolute;
-    top: calc(-1 * var(--space-5) - 3.5px);
-    left: 0;
-    width: 8px;
-    height: 8px;
+    top: 0.45rem;
+    left: -5px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--bg);
     box-shadow: inset 0 0 0 1.5px var(--line-strong);
     transition:
-      background-color var(--dur-2) var(--ease),
-      box-shadow var(--dur-2) var(--ease),
-      transform var(--dur-2) var(--ease);
+      background-color var(--dur-3) var(--ease) 300ms,
+      box-shadow var(--dur-3) var(--ease) 300ms;
   }
 
-  .step:hover::before {
+  .step:global(.is-in) .what::before {
     background: var(--accent);
     box-shadow: inset 0 0 0 1.5px var(--accent);
-    transform: scale(1.3);
   }
 
-  .index {
-    color: var(--accent);
-  }
-
-  h3 {
-    margin-top: var(--space-2);
+  h4 {
     font-size: var(--fs-lg);
   }
 
-  .step-text {
-    margin-top: var(--space-2);
-    color: var(--text-2);
+  .org {
+    margin-top: var(--space-1);
     font-size: var(--fs-sm);
-    line-height: 1.6;
+    color: var(--text-3);
+  }
+
+  .desc {
+    margin-top: var(--space-3);
+    color: var(--text-2);
+    line-height: 1.7;
   }
 
   .jumps {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
+    gap: var(--space-1) var(--space-4);
     margin-top: var(--space-3);
   }
 
@@ -139,31 +147,33 @@ import { socialStory, socialStages, socialEntries } from '../../data/social';
     color: var(--accent);
   }
 
+  .jumps a:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .coda {
+    margin-top: var(--space-5);
+    margin-left: calc(14rem + var(--space-6));
+    color: var(--accent);
+  }
+
   @media (max-width: 48rem) {
     .intro {
       grid-template-columns: 1fr;
       gap: var(--space-4);
     }
 
-    .thread {
+    .step {
       grid-template-columns: 1fr;
-      gap: var(--space-6);
-      padding-top: 0;
-      padding-left: var(--space-5);
+      gap: var(--space-2);
     }
 
-    .thread::before {
-      top: 0;
-      bottom: 0;
-      left: 3.5px;
-      right: auto;
-      width: 1px;
-      height: auto;
+    .when {
+      padding-left: var(--space-6);
     }
 
-    .step::before {
-      top: 0.35rem;
-      left: calc(-1 * var(--space-5));
+    .coda {
+      margin-left: var(--space-6);
     }
   }
 </style>
