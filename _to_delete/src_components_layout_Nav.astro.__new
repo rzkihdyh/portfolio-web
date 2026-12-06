@@ -1,0 +1,295 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import BrandMark from './BrandMark.astro';
+import { profile } from '../../data/profile';
+import type { NavLink, NavOptions } from '../../types';
+
+interface Props extends NavOptions {
+  home?: boolean;
+}
+
+const { home = false, links: customLinks, brandSuffix, brandHref, cta: customCta } = Astro.props;
+const prefix = home ? '' : '/';
+const sections = [
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'awards', label: 'Awards' },
+  { id: 'blog', label: 'Blog' },
+];
+const links: NavLink[] = customLinks ?? [
+  ...sections.map((s) => ({ ...s, href: `${prefix}#${s.id}` })),
+  // A standalone page rather than a home section, so it has no active dot.
+  { label: 'Social', href: '/social' },
+];
+const cta = customCta ?? { label: 'Resume', href: profile.resumeUrl, external: true, arrow: '↗' };
+---
+
+<header class="nav" data-nav>
+  <div class="container nav-inner">
+    <a
+      class="brand"
+      href={brandHref ?? (home ? '#top' : '/')}
+      aria-label={brandSuffix ? `${profile.name}, ${brandSuffix}` : `${profile.name}, home`}
+    >
+      <BrandMark />
+      <span class="brand-name">{profile.name}</span>
+      {brandSuffix && <span class="brand-suffix serif" aria-hidden="true">/ {brandSuffix}</span>}
+    </a>
+
+    <nav aria-label="Sections">
+      <ul class="links" role="list" id="nav-links">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} data-nav-link={l.id}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="resume-item">
+          <a
+            class="resume"
+            href={cta.href}
+            {...(cta.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {cta.label}{cta.arrow && <span aria-hidden="true" class="arrow">{cta.arrow}</span>}
+            {cta.external && <span class="visually-hidden"> (opens in a new tab)</span>}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <ThemeToggle />
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" data-menu-btn>
+        <span class="visually-hidden">Menu</span>
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease);
+  }
+
+  .nav.is-scrolled {
+    border-bottom-color: var(--line);
+  }
+
+  .nav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 560;
+    font-size: var(--fs-sm);
+    letter-spacing: -0.01em;
+    margin-right: auto;
+  }
+
+  .brand-suffix {
+    font-size: var(--fs-md);
+    font-style: italic;
+    color: var(--accent);
+    margin-left: -0.1em;
+  }
+
+  .links {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .links a {
+    position: relative;
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    border-radius: 999px;
+    transition:
+      color var(--dur-1),
+      background-color var(--dur-1);
+  }
+
+  .links a:hover {
+    color: var(--text);
+  }
+
+  .links a.is-active {
+    color: var(--text);
+  }
+
+  .links a::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    transform: scale(0);
+    transition:
+      opacity var(--dur-2) var(--ease),
+      transform var(--dur-2) var(--ease);
+  }
+
+  .links a.is-active::after {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Resume: an outlined pill so it reads as a document link, not a section */
+  .links .resume {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    margin-left: var(--space-2);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .links .resume:hover {
+    background: var(--surface);
+  }
+
+  .resume .arrow {
+    font-size: 0.85em;
+    color: var(--text-3);
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .resume:hover .arrow {
+    transform: translate(1px, -1px);
+    color: var(--accent);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .menu-btn {
+    display: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    place-items: center;
+  }
+
+  .menu-btn:hover {
+    background: var(--surface);
+  }
+
+  .menu-icon {
+    display: grid;
+    gap: 5px;
+    width: 16px;
+  }
+
+  .menu-icon span {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-icon span:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-icon span:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  @media (max-width: 40rem) {
+    .menu-btn {
+      display: grid;
+    }
+
+    .links {
+      position: absolute;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 0;
+      padding: var(--space-2) var(--gutter) var(--space-4);
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition:
+        opacity var(--dur-2) var(--ease),
+        transform var(--dur-2) var(--ease),
+        visibility 0s linear var(--dur-2);
+    }
+
+    .links.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition:
+        opacity var(--dur-2) var(--ease),
+        transform var(--dur-2) var(--ease);
+    }
+
+    .links a {
+      padding: var(--space-3) 0;
+      font-size: var(--fs-base);
+      border-radius: 0;
+    }
+
+    .resume-item {
+      margin-top: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--line);
+    }
+
+    .links .resume {
+      margin-left: 0;
+      box-shadow: none;
+    }
+
+    .links .resume:hover {
+      background: none;
+    }
+
+    .links a::after {
+      left: auto;
+      right: 0;
+      top: 50%;
+      bottom: auto;
+      margin: -2px 0 0;
+    }
+  }
+</style>
+
+<script>
+  import { initNav } from '../../scripts/nav';
+  initNav();
+</script>

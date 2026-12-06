@@ -1,0 +1,91 @@
+---
+/** One shared photo viewer for the page; any [data-lightbox-src] button opens it. */
+---
+
+<dialog class="lightbox" data-lightbox aria-label="Photo">
+  <form method="dialog">
+    <button class="close" type="submit" aria-label="Close photo">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </form>
+  <figure>
+    <img data-lightbox-img alt="" />
+    <figcaption class="mono" data-lightbox-caption></figcaption>
+  </figure>
+</dialog>
+
+<style>
+  .lightbox {
+    width: min(92vw, 70rem);
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    opacity: 0;
+    transform: scale(0.98);
+    transition:
+      opacity var(--dur-2) var(--ease),
+      transform var(--dur-2) var(--ease),
+      overlay var(--dur-2) allow-discrete,
+      display var(--dur-2) allow-discrete;
+  }
+
+  .lightbox[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  .lightbox::backdrop {
+    background: rgb(12 12 11 / 0.82);
+    backdrop-filter: blur(4px);
+  }
+
+  figure {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+  }
+
+  img {
+    max-height: 82vh;
+    width: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  figcaption {
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  .close {
+    position: absolute;
+    top: calc(-1 * var(--space-7) + var(--space-2));
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: #fff;
+    background: rgb(255 255 255 / 0.12);
+    transition: background-color var(--dur-1);
+  }
+
+  .close:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+</style>
+
+<script>
+  import { initLightbox } from '../../scripts/lightbox';
+  initLightbox();
+</script>

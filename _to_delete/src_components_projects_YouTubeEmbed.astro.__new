@@ -1,0 +1,127 @@
+---
+/**
+ * Click-to-load YouTube player: shows the project cover (or YouTube's thumbnail)
+ * until the visitor asks for the video, so no third-party iframe loads on page view.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Project } from '../../lib/projects';
+
+interface Props {
+  id: string;
+  title: string;
+  /** On project pages: supplies the cover and the shared-element transition name. */
+  project?: Project;
+  /** Cover image when there is no project (e.g. on /social). */
+  cover?: ImageMetadata;
+}
+
+const { id, title, project, cover: coverProp } = Astro.props;
+const cover = coverProp ?? project?.data.cover;
+---
+
+<div class="yt" data-yt={id} data-title={title} style={project ? `view-transition-name:media-${project.id}` : undefined}>
+  {
+    cover ? (
+      <Image
+        src={cover}
+        alt=""
+        widths={[800, 1200, 1920]}
+        sizes="(max-width: 60rem) 100vw, 60rem"
+        loading="eager"
+      />
+    ) : (
+      <img src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} alt="" width="1280" height="720" decoding="async" />
+    )
+  }
+  <button type="button" class="play" aria-label={`Play ${title}`}>
+    <span class="play-pill">
+      <span class="play-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l11-6.5z" fill="currentColor"></path></svg>
+      </span>
+      <span class="mono">Play video</span>
+    </span>
+  </button>
+</div>
+
+<style>
+  .yt {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: #000;
+  }
+
+  .yt :global(img),
+  .yt :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+
+  .yt :global(img) {
+    transition:
+      transform 900ms var(--ease),
+      filter var(--dur-2);
+  }
+
+  /* Control sits in the corner so the cover art stays visible */
+  .play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: clamp(0.75rem, 3%, 1.5rem);
+    color: #fff;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.4), transparent 45%);
+  }
+
+  .play-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.5rem 1rem 0.5rem 0.6rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.45);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition:
+      transform var(--dur-2) var(--ease),
+      background-color var(--dur-2);
+  }
+
+  .play-icon {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+  }
+
+  .play:hover .play-pill,
+  .play:focus-visible .play-pill {
+    transform: translateY(-2px);
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .yt:hover :global(img) {
+    transform: scale(1.02);
+  }
+
+  .play:focus-visible {
+    outline-offset: -4px;
+  }
+</style>
+
+<script>
+  import { initYouTubeEmbeds } from '../../scripts/youtube';
+  initYouTubeEmbeds();
+</script>

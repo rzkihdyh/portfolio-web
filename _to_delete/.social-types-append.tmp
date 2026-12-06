@@ -1,0 +1,38 @@
+
+/* ---------------------------------------------------------------- */
+/* Social page (/social)                                             */
+/* ---------------------------------------------------------------- */
+
+/** Organisational & leadership work vs. projects and volunteering. */
+export type SocialKind = 'leadership' | 'project';
+
+/** Where an initiative sits in the "show up → listen → build" thread. */
+export type SocialStage = 'show-up' | 'listen' | 'build';
+
+export interface SocialPhoto {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+}
+
+export interface SocialEntry {
+  /** Also the anchor id on the page. */
+  id: string;
+  kind: SocialKind;
+  stage: SocialStage;
+  title: string;
+  subtitle?: string;
+  org: string;
+  role: string;
+  date: string;
+  /** One or two sentences for the collapsed card. */
+  summary: string;
+  /** Short titled paragraphs: context, problem, what we did. */
+  story: { heading: string; body: string }[];
+  contributions: string[];
+  impact: string;
+  tags: string[];
+  photos?: SocialPhoto[];
+  video?: { id: string; title: string; cover: ImageMetadata };
+  links?: { label: string; url: string }[];
+}
